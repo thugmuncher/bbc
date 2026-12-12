@@ -393,10 +393,20 @@ function actions.Use(player: Player, data: Data, req: any): (boolean, string?)
 	local effect = def.use
 	using[player] = true
 	Remotes.InventorySync:FireClient(player, { kind = "UseStarted", uid = item.uid, name = def.name, duration = effect.duration })
+	-- Everyone's client reads these to play the use animation on this character.
+	local character = player.Character :: Model
+	character:SetAttribute("UseAnim", effect.anim or "Pills")
+	character:SetAttribute("UseItem", item.id)
+	character:SetAttribute("UseDuration", effect.duration)
 
 	task.delay(effect.duration, function()
 		using[player] = nil
 		Remotes.InventorySync:FireClient(player, { kind = "UseEnded" })
+		if character.Parent then
+			character:SetAttribute("UseAnim", nil)
+			character:SetAttribute("UseItem", nil)
+			character:SetAttribute("UseDuration", nil)
+		end
 		if not player.Parent or humanoid.Health <= 0 or PlayerData.get(player) ~= data then
 			return
 		end

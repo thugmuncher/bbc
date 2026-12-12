@@ -106,6 +106,7 @@ chipLayout.Padding = UDim.new(0, 4)
 chipLayout.Parent = chips
 
 local STATUS = {
+	{ key = "Healing", text = "HEALING", color = Color3.fromRGB(60, 150, 80) },
 	{ key = "Bleeding", text = "BLEEDING", color = Color3.fromRGB(190, 40, 40) },
 	{ key = "BrokenLeg", text = "BROKEN LEG", color = Color3.fromRGB(200, 120, 40) },
 	{ key = "Infected", text = "INFECTED", color = Color3.fromRGB(70, 150, 40) },

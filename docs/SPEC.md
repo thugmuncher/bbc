@@ -19,6 +19,9 @@ zombies, hunger, sickness and the cold. When you die you drop everything.
 | Immunity | Drops from infected hits and toxic zones → at 0 you get debuffs (Sick: blur, coughing others can hear) → then **Infected** (health drain) until cured |
 | Snowy Island | Heat system: warm clothes + fires keep you warm, getting wet makes you lose heat much faster |
 | First version | Small core loop first, then guns |
+| Feel | **Closer to Unturned: fast and forgiving** (slow hunger, gentle bleeding, quick natural regen) |
+| Healing | Takes time, with an animation. **Rag** = slow (4s wrap, +15 HP over 10s). **Bandage** = fast (2s wrap, +25 HP over 5s). Medkit = 5s, +60 HP over 6s. You can walk but not sprint while using items. |
+| Animations | Every item use is animated: first-person arms for you, and arm poses plus the item in hand for other players. Real Animation Editor animations can replace them via `Config.UseAnimations`. |
 
 ## Defaults I picked (easy to change)
 - Infection is curable with Antibiotics or a Vaccine. Dying of it drops your loot like any other death.
@@ -29,7 +32,7 @@ zombies, hunger, sickness and the cold. When you die you drop everything.
 - All numbers live in `src/shared/Config.luau`.
 
 ## Build plan
-1. **Core mechanics** ✅ (this update): grid inventory, looting, survival stats, death drops, saving, logout body, lighting, test map
+1. **Core mechanics** ✅ + healing animations ✅: grid inventory, looting, survival stats, death drops, saving, logout body, lighting, test map
 2. **Guns & melee**: knife, axe, pistol, shotgun, AK-style rifle, bolt-action sniper, ammo types, first-person viewmodels, recoil, bullet drop
 3. Zombies (AI, immunity damage, loot drops)
 4. Real maps: Desert first, then Snowy Island (Blender props and buildings)

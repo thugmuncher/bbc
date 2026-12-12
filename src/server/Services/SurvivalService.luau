@@ -45,6 +45,7 @@ type State = {
 	nearFire: boolean,
 	inToxic: boolean,
 	vals: { [string]: number },
+	heals: { { rate: number, left: number } }, -- active heal-over-time effects
 }
 
 local states: { [Player]: State } = {}
@@ -204,6 +205,13 @@ local function applyUse(player: Player, e: any): (boolean, string?)
 	if e.health then
 		humanoid.Health = math.min(humanoid.MaxHealth, humanoid.Health + e.health)
 	end
+	if e.heal then
+		local st = states[player]
+		local over = math.max(e.healOver or 1, 0.1)
+		if st then
+			table.insert(st.heals, { rate = e.heal / over, left = over })
+		end
+	end
 	if e.stopBleed then
 		setAttr(player, "Bleeding", false)
 	end
@@ -345,7 +353,8 @@ local function updatePlayer(player: Player, st: State, dt: number)
 	local stamina = num(player, "Stamina")
 	local brokenLeg = flag(player, "BrokenLeg")
 	local moving = humanoid.MoveDirection.Magnitude > 0.1
-	local sprinting = st.sprintIntent and moving and stamina > 0 and not brokenLeg
+	local usingItem = character:GetAttribute("UseAnim") ~= nil
+	local sprinting = st.sprintIntent and moving and stamina > 0 and not brokenLeg and not usingItem
 	if sprinting then
 		stamina = math.max(0, stamina - S.SprintDrain * dt)
 		st.lastStaminaUse = now
@@ -354,7 +363,14 @@ local function updatePlayer(player: Player, st: State, dt: number)
 		stamina = math.min(S.StaminaMax, stamina + S.StaminaRegen * mult * dt)
 	end
 	setAttr(player, "Stamina", stamina)
-	humanoid.WalkSpeed = brokenLeg and M.BrokenLegSpeed or (sprinting and M.SprintSpeed or M.WalkSpeed)
+	local speed = sprinting and M.SprintSpeed or M.WalkSpeed
+	if usingItem then
+		speed = math.min(speed, Config.Use.WalkSpeed)
+	end
+	if brokenLeg then
+		speed = math.min(speed, M.BrokenLegSpeed)
+	end
+	humanoid.WalkSpeed = speed
 	humanoid.UseJumpPower = true
 	humanoid.JumpPower = (stamina >= S.JumpCost and not brokenLeg) and M.JumpPower or 0
 
@@ -455,6 +471,22 @@ local function updatePlayer(player: Player, st: State, dt: number)
 		end
 	end
 
+	-- Heal over time (rags, bandages, medkits) ------------------------------
+	local healing = 0
+	for i = #st.heals, 1, -1 do
+		local h = st.heals[i]
+		local step = math.min(dt, h.left)
+		healing += h.rate * step
+		h.left -= step
+		if h.left <= 0 then
+			table.remove(st.heals, i)
+		end
+	end
+	if healing > 0 then
+		humanoid.Health = math.min(humanoid.MaxHealth, humanoid.Health + healing)
+	end
+	setAttr(player, "Healing", #st.heals > 0)
+
 	-- Natural regen ---------------------------------------------------------
 	if
 		damage == 0
@@ -488,6 +520,7 @@ local function onCharacter(player: Player, character: Model)
 	if st then
 		st.airborne = false
 		st.sprintIntent = false
+		table.clear(st.heals)
 	end
 end
 
@@ -539,6 +572,7 @@ function SurvivalService.track(player: Player)
 		nearFire = false,
 		inToxic = false,
 		vals = newVals(),
+		heals = {},
 	}
 	player.CharacterAdded:Connect(function(c)
 		onCharacter(player, c)

@@ -7,10 +7,14 @@
 -- grid   = storage the item adds when equipped (clothing and backpacks).
 -- warmth = how much the clothing protects from cold (Snowy Island).
 -- waterproof = 0..1, how much it slows getting wet from rain.
--- use    = what happens when the item is used (double-click / right-click).
+-- use    = what happens when the item is used (right-click). Healing items
+--          restore `heal` health gradually over `healOver` seconds.
 
 export type UseEffect = {
-	duration: number,
+	duration: number, -- seconds the use animation takes
+	anim: string?, -- Wrap | Eat | Drink | Pills | Medkit (see Config.UseAnimations)
+	heal: number?, -- health restored gradually after use...
+	healOver: number?, -- ...over this many seconds
 	food: number?,
 	water: number?,
 	health: number?,
@@ -54,47 +58,47 @@ local GridSlots = { "Shirt", "Pants", "Vest", "Backpack" }
 ---------------------------------------------------------------------------
 add({ id = "CannedBeans", name = "Canned Beans", desc = "Filling. +35 food.", category = "Food",
 	size = { w = 1, h = 1 }, color = Color3.fromRGB(168, 120, 72),
-	use = { duration = 2.5, food = 35 } })
+	use = { duration = 2.5, anim = "Eat", food = 35 } })
 add({ id = "MRE", name = "MRE", desc = "Military ration. +60 food, +10 water.", category = "Food",
 	size = { w = 1, h = 2 }, color = Color3.fromRGB(120, 110, 70),
-	use = { duration = 4, food = 60, water = 10 } })
+	use = { duration = 4, anim = "Eat", food = 60, water = 10 } })
 add({ id = "Dates", name = "Dried Dates", desc = "A handful of dates. +15 food.", category = "Food",
 	size = { w = 1, h = 1 }, stack = 4, color = Color3.fromRGB(110, 60, 40),
-	use = { duration = 1.2, food = 15 } })
+	use = { duration = 1.2, anim = "Eat", food = 15 } })
 add({ id = "WaterBottle", name = "Bottled Water", desc = "+40 water.", category = "Food",
 	size = { w = 1, h = 2 }, color = Color3.fromRGB(80, 150, 210),
-	use = { duration = 2, water = 40 } })
+	use = { duration = 2, anim = "Drink", water = 40 } })
 add({ id = "Canteen", name = "Canteen", desc = "+60 water.", category = "Food",
 	size = { w = 1, h = 2 }, color = Color3.fromRGB(70, 90, 60),
-	use = { duration = 2.5, water = 60 } })
+	use = { duration = 2.5, anim = "Drink", water = 60 } })
 add({ id = "EnergyDrink", name = "Energy Drink", desc = "+20 water, refills stamina.", category = "Food",
 	size = { w = 1, h = 1 }, color = Color3.fromRGB(200, 220, 40),
-	use = { duration = 1.5, water = 20, stamina = 100 } })
+	use = { duration = 1.5, anim = "Drink", water = 20, stamina = 100 } })
 add({ id = "HotTea", name = "Thermos of Tea", desc = "+25 water, warms you up.", category = "Food",
 	size = { w = 1, h = 2 }, color = Color3.fromRGB(150, 60, 50),
-	use = { duration = 2.5, water = 25, warmth = 30 } })
+	use = { duration = 2.5, anim = "Drink", water = 25, warmth = 30 } })
 
 ---------------------------------------------------------------------------
 -- Medical
 ---------------------------------------------------------------------------
-add({ id = "Rag", name = "Rag", desc = "Stops bleeding.", category = "Medical",
+add({ id = "Rag", name = "Rag", desc = "Slow to wrap. Stops bleeding, heals 15 over 10s.", category = "Medical",
 	size = { w = 1, h = 1 }, stack = 3, color = Color3.fromRGB(190, 180, 160),
-	use = { duration = 3, stopBleed = true } })
-add({ id = "Bandage", name = "Bandage", desc = "Stops bleeding, +10 health.", category = "Medical",
+	use = { duration = 4, anim = "Wrap", stopBleed = true, heal = 15, healOver = 10 } })
+add({ id = "Bandage", name = "Bandage", desc = "Quick to wrap. Stops bleeding, heals 25 over 5s.", category = "Medical",
 	size = { w = 1, h = 1 }, stack = 3, color = Color3.fromRGB(235, 235, 230),
-	use = { duration = 2.5, stopBleed = true, health = 10 } })
-add({ id = "Medkit", name = "Medkit", desc = "Stops bleeding, +50 health.", category = "Medical",
+	use = { duration = 2, anim = "Wrap", stopBleed = true, heal = 25, healOver = 5 } })
+add({ id = "Medkit", name = "Medkit", desc = "Stops bleeding, heals 60 over 6s.", category = "Medical",
 	size = { w = 2, h = 2 }, color = Color3.fromRGB(200, 40, 40),
-	use = { duration = 6, stopBleed = true, health = 50 } })
+	use = { duration = 5, anim = "Medkit", stopBleed = true, heal = 60, healOver = 6 } })
 add({ id = "Splint", name = "Splint", desc = "Fixes a broken leg.", category = "Medical",
 	size = { w = 1, h = 2 }, color = Color3.fromRGB(150, 120, 80),
-	use = { duration = 5, fixLeg = true } })
+	use = { duration = 5, anim = "Wrap", fixLeg = true } })
 add({ id = "Antibiotics", name = "Antibiotics", desc = "+50 immunity, cures infection.", category = "Medical",
 	size = { w = 1, h = 1 }, stack = 2, color = Color3.fromRGB(80, 200, 120),
-	use = { duration = 2, immunity = 50, cureInfection = true } })
+	use = { duration = 2, anim = "Pills", immunity = 50, cureInfection = true } })
 add({ id = "Vaccine", name = "Vaccine", desc = "Full immunity, cures infection.", category = "Medical",
 	size = { w = 1, h = 1 }, color = Color3.fromRGB(40, 230, 140),
-	use = { duration = 3, immunity = 100, cureInfection = true } })
+	use = { duration = 3, anim = "Pills", immunity = 100, cureInfection = true } })
 
 ---------------------------------------------------------------------------
 -- Clothing & gear (grid = storage it adds)

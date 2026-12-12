@@ -30,42 +30,42 @@ Config.Survival = {
 	TickRate = 1, -- server survival update every N seconds
 
 	-- Food / water drain per second (100 = full)
-	FoodDrain = 100 / (45 * 60), -- empty after ~45 min
-	WaterDrain = 100 / (30 * 60), -- empty after ~30 min
-	StarvingDamage = 0.5, -- hp per second when food or water is 0
+	FoodDrain = 100 / (70 * 60), -- empty after ~70 min
+	WaterDrain = 100 / (50 * 60), -- empty after ~50 min
+	StarvingDamage = 0.3, -- hp per second when food or water is 0
 
 	-- Natural healing only when well fed and hydrated
-	RegenThreshold = 70,
-	RegenPerSecond = 0.15,
+	RegenThreshold = 50,
+	RegenPerSecond = 0.4,
 
 	-- Stamina
 	StaminaMax = 100,
 	SprintDrain = 12, -- per second
 	JumpCost = 10,
-	StaminaRegen = 18, -- per second after the delay
-	StaminaRegenDelay = 1.2,
+	StaminaRegen = 25, -- per second after the delay
+	StaminaRegenDelay = 0.8,
 	HungryStaminaRegenMult = 0.5, -- regen when food or water < 25
 
 	-- Bleeding
-	BleedDamage = 0.6, -- hp per second
-	BleedChanceZombie = 0.25,
-	BleedChanceGun = 1.0,
-	BleedChanceMelee = 0.5,
-	BleedChanceFall = 0.3,
+	BleedDamage = 0.35, -- hp per second
+	BleedChanceZombie = 0.15,
+	BleedChanceGun = 0.6,
+	BleedChanceMelee = 0.35,
+	BleedChanceFall = 0.15,
 
 	-- Falling
-	FallSafeHeight = 18, -- studs
-	FallDamagePerStud = 2.2,
-	FallBreakLegHeight = 32,
+	FallSafeHeight = 22, -- studs
+	FallDamagePerStud = 1.6,
+	FallBreakLegHeight = 38,
 
 	-- Immunity (green bar)
 	ImmunityMax = 100,
-	ImmunityRegen = 0.08, -- per second, only when fed/hydrated above RegenThreshold
+	ImmunityRegen = 0.15, -- per second, only when fed/hydrated above RegenThreshold
 	ImmunityZombieHitMin = 6,
 	ImmunityZombieHitMax = 14,
-	ToxicDrain = 2.5, -- per second inside a toxic zone without a gas mask
-	SickDuration = 60, -- seconds at 0 immunity with debuffs before becoming Infected
-	InfectedDamage = 0.5, -- hp per second while Infected
+	ToxicDrain = 1.8, -- per second inside a toxic zone without a gas mask
+	SickDuration = 120, -- seconds at 0 immunity with debuffs before becoming Infected
+	InfectedDamage = 0.25, -- hp per second while Infected
 	CoughIntervalMin = 7,
 	CoughIntervalMax = 14,
 	CoughSoundId = "", -- TODO: put a cough sound asset id here (rbxassetid://...)
@@ -77,11 +77,27 @@ Config.Survival = {
 	WetLossMult = 2.5, -- fully soaked multiplies warmth loss by this
 	FireWarmGain = 4, -- per second near a fire
 	IndoorWarmGain = 0.4,
-	FreezingDamage = 0.6, -- hp per second at 0 warmth
+	FreezingDamage = 0.4, -- hp per second at 0 warmth
 	WetFromRain = 1.2, -- wetness per second outdoors while raining
 	DryNearFire = 6,
 	DryIndoors = 0.6,
 	DryOutdoors = 0.15,
+}
+
+-- While using an item (eating, wrapping a rag...) you can walk but not sprint.
+Config.Use = {
+	WalkSpeed = 8,
+}
+
+-- Optional real animations. Make one in Studio's Animation Editor, publish it,
+-- and paste its id here (e.g. "rbxassetid://123"). Left empty, the built-in
+-- procedural animation is used instead, so everything works without uploads.
+Config.UseAnimations = {
+	Wrap = "", -- rags, bandages, splints
+	Eat = "",
+	Drink = "",
+	Pills = "", -- antibiotics, vaccine
+	Medkit = "",
 }
 
 Config.CombatLog = {
