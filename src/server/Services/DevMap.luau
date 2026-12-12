@@ -79,7 +79,7 @@ function DevMap.buildIfEmpty(mapName: string)
 			tex:Destroy()
 		end
 	end
-	part({ Name = "Ground", Size = Vector3.new(400, 2, 400), Position = Vector3.new(0, -1, 0), Color = groundColor, Material = groundMat })
+	part({ Name = "Ground", Size = Vector3.new(700, 2, 700), Position = Vector3.new(0, -1, 0), Color = groundColor, Material = groundMat })
 
 	local spawnLoc = Instance.new("SpawnLocation")
 	spawnLoc.Anchored = true
@@ -103,6 +103,58 @@ function DevMap.buildIfEmpty(mapName: string)
 	house(Vector3.new(0, 0, -45), Vector3.new(24, 12, 16), Color3.fromRGB(110, 105, 100), Enum.Material.CorrodedMetal, "Industrial", 3)
 	if snow then
 		house(Vector3.new(-40, 0, -40), Vector3.new(16, 10, 14), Color3.fromRGB(100, 70, 50), Enum.Material.WoodPlanks, "Winter", 4)
+	end
+
+	-- Armory table: one of every weapon, attachment, magazine and ammo type,
+	-- refilling, so every gun mechanic can be tested right away.
+	part({ Name = "ArmoryTable", Size = Vector3.new(40, 3, 6), Position = Vector3.new(0, 1.5, 62), Color = Color3.fromRGB(80, 70, 55), Material = Enum.Material.WoodPlanks })
+	local armory: { { any } } = {
+		{ "AKRifle", 1 }, { "MarksmanRifle", 1 }, { "BoltRifle", 1 }, { "Shotgun", 1 }, { "Pistol", 1 },
+		{ "Knife", 1 }, { "Axe", 1 },
+		{ "AKMag", 1 }, { "AKMag", 1 }, { "DMRMag", 1 }, { "SniperMag", 1 }, { "PistolMag", 1 },
+		{ "Ammo762", 30 }, { "Ammo762", 30 }, { "Ammo308", 20 }, { "Ammo9mm", 30 }, { "Shells12g", 12 },
+		{ "CombatOptic", 1 }, { "Holographic", 1 }, { "ACOG", 1 }, { "ACOGHybrid", 1 }, { "PSO1", 1 }, { "BlueSteel", 1 },
+		{ "VerticalGrip", 1 }, { "HorizontalGrip", 1 }, { "MobilityGrip", 1 },
+		{ "Suppressor", 1 }, { "SpecializedSuppressor", 1 },
+		{ "MilitaryHelmet", 1 }, { "BallisticHelmet", 1 }, { "PlateCarrier", 1 }, { "MilitaryPack", 1 },
+		{ "Bandage", 3 }, { "Rag", 3 }, { "Medkit", 1 },
+	}
+	for i, entry in armory do
+		local col = (i - 1) % 12
+		local row = math.floor((i - 1) / 12)
+		local p = part({
+			Name = "Armory_" .. entry[1],
+			Size = Vector3.new(1, 1, 1),
+			Position = Vector3.new(-18 + col * 3.3, 3.6, 60 + row * 2),
+		})
+		p:SetAttribute("Tier", "Military")
+		p:SetAttribute("Item", entry[1])
+		p:SetAttribute("Amount", entry[2])
+		CollectionService:AddTag(p, "LootSpawn")
+	end
+	-- Shooting targets: dummies at 25, 75 and 200 studs (respawn 3s after dying)
+	local function spawnDummy(pos: Vector3, name: string)
+		local dummy = Instance.new("Model")
+		dummy.Name = name
+		local torso = part({ Name = "UpperTorso", Size = Vector3.new(2, 2, 1), Position = pos, Color = Color3.fromRGB(150, 140, 120) })
+		local head = part({ Name = "Head", Size = Vector3.new(1.2, 1.2, 1.2), Position = pos + Vector3.new(0, 1.6, 0), Color = Color3.fromRGB(150, 140, 120) })
+		local legs = part({ Name = "LowerTorso", Size = Vector3.new(2, 2.5, 1), Position = pos - Vector3.new(0, 2.25, 0), Color = Color3.fromRGB(120, 110, 95) })
+		torso.Parent, head.Parent, legs.Parent = dummy, dummy, dummy
+		local hum = Instance.new("Humanoid")
+		hum.RequiresNeck = false
+		hum.BreakJointsOnDeath = false
+		hum.Parent = dummy
+		dummy.PrimaryPart = torso
+		dummy.Parent = folder
+		hum.Died:Once(function()
+			task.delay(3, function()
+				dummy:Destroy()
+				spawnDummy(pos, name)
+			end)
+		end)
+	end
+	for i, dist in { 25, 75, 200 } do
+		spawnDummy(Vector3.new(-10 + i * 6, 3.5, 62 + dist), "TargetDummy" .. dist)
 	end
 
 	-- Toxic zone (gas masks drop in Military and Industrial buildings)

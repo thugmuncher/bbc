@@ -7,7 +7,9 @@ local RunService = game:GetService("RunService")
 local NAMES = {
 	"InventoryAction", -- client -> server: { type = "Move" | "Pickup" | "Drop" | "Use" | "Split" , ... }
 	"InventorySync", -- server -> client: { kind = "State" | "UseStarted" | "UseEnded" | "Notify", ... }
-	"MovementIntent", -- client -> server: sprinting (bool), jumped
+	"MovementIntent", -- client -> server: sprinting (bool), jumped, stance, lean
+	"WeaponAction", -- client -> server: Equip, Fire, Hit, Reload, Melee, Attach, Detach, FireMode, Aim
+	"WeaponEvent", -- server -> client: Shot (others' shots), ShotAck, HitConfirm, Damaged, Reload...
 }
 
 local folder: Folder

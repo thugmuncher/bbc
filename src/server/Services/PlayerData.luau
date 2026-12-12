@@ -62,6 +62,31 @@ function PlayerData.newItem(id: string, amount: number?): Item
 	return { uid = PlayerData.newUid(), id = id, amount = amount or 1, x = 0, y = 0, rot = false }
 end
 
+-- A freshly found item, filled in the way loot should be: guns come with a
+-- partly loaded magazine, magazines with a few rounds, armor undamaged.
+function PlayerData.lootItem(id: string, amount: number?): Item
+	local WeaponDefs = require(ReplicatedStorage.Shared.WeaponDefs)
+	local item = PlayerData.newItem(id, amount)
+	local gun = WeaponDefs.Guns[id]
+	if gun then
+		local attachments: { [string]: Item } = {}
+		item.attachments = attachments
+		item.mode = gun.modes[1]
+		if gun.mag then
+			local mag = PlayerData.newItem(gun.mag)
+			mag.rounds = math.random(0, math.ceil(WeaponDefs.Mags[gun.mag].capacity * 0.6))
+			attachments.Mag = mag
+		elseif gun.internal then
+			item.rounds = math.random(0, gun.internal)
+		end
+	elseif WeaponDefs.Mags[id] then
+		item.rounds = math.random(0, math.ceil(WeaponDefs.Mags[id].capacity / 2))
+	elseif WeaponDefs.Armor[id] then
+		item.durability = 100
+	end
+	return item
+end
+
 -- A fresh character: a T-shirt, jeans, a rag and some water. Like Unturned,
 -- you start with almost nothing.
 function PlayerData.freshCharacter(previous: Data?): Data

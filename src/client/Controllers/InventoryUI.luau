@@ -22,6 +22,7 @@ local Config = require(Shared.Config)
 local ItemDefs = require(Shared.ItemDefs)
 local InventoryGrid = require(Shared.InventoryGrid)
 local Remotes = require(Shared.Remotes)
+local WeaponDefs = require(Shared.WeaponDefs)
 local Theme = require(script.Parent.Theme)
 
 type Item = InventoryGrid.Item
@@ -168,7 +169,7 @@ tipText.Size = UDim2.new(1, 0, 0, 0)
 tipText.ZIndex = 61
 tipText.Parent = tooltip
 
-local hint = Theme.label("Drag to move  ·  R rotate  ·  Right-click use/wear  ·  Shift+Right-click split  ·  Drag outside to drop", 14, Theme.Fonts.Body)
+local hint = Theme.label("Drag to move  ·  R rotate  ·  Right-click use / wear / load  ·  Shift+Right-click split  ·  Drag ammo onto a mag to load  ·  Drag outside to drop", 14, Theme.Fonts.Body)
 hint.TextColor3 = Theme.Colors.Muted
 hint.TextXAlignment = Enum.TextXAlignment.Center
 hint.AnchorPoint = Vector2.new(0.5, 0)
@@ -200,6 +201,36 @@ local function describe(item: Item): string
 	if def.stack > 1 then
 		table.insert(lines, string.format("Stack: %d / %d", item.amount, def.stack))
 	end
+	local mag = WeaponDefs.Mags[item.id]
+	if mag then
+		table.insert(lines, string.format("Loaded: %d / %d", item.rounds or 0, mag.capacity))
+		table.insert(lines, '<font color="#9a9a8e">Drag ammo onto it to load · right-click to unload</font>')
+	end
+	if def.category == "Ammo" then
+		table.insert(lines, '<font color="#9a9a8e">Right-click to load into your magazines</font>')
+	end
+	local armor = WeaponDefs.Armor[item.id]
+	if armor then
+		table.insert(lines, string.format("Armor condition: %d%%", item.durability or 100))
+	end
+	local gun = WeaponDefs.Guns[item.id]
+	if gun then
+		local a: { [string]: Item } = item.attachments or {}
+		if a.Mag then
+			table.insert(lines, string.format("Magazine: %d / %d", a.Mag.rounds or 0, WeaponDefs.Mags[a.Mag.id].capacity))
+		elseif gun.internal then
+			table.insert(lines, string.format("Loaded: %d / %d", item.rounds or 0, gun.internal))
+		else
+			table.insert(lines, "No magazine")
+		end
+		for _, slot in WeaponDefs.AttachSlots do
+			local att = a[slot]
+			if att then
+				local ad = ItemDefs.get(att.id)
+				table.insert(lines, slot .. ": " .. (ad and ad.name or att.id))
+			end
+		end
+	end
 	return table.concat(lines, "\n")
 end
 
@@ -227,6 +258,21 @@ local function itemFrame(item: Item, w: number, h: number, cellPx: number?): Fra
 	name.TextScaled = false
 	name.Parent = f
 
+	local roundsText: string? = nil
+	if WeaponDefs.Mags[item.id] then
+		roundsText = tostring(item.rounds or 0)
+	elseif WeaponDefs.Guns[item.id] then
+		local m = item.attachments and item.attachments.Mag
+		roundsText = if m then tostring(m.rounds or 0) elseif WeaponDefs.Guns[item.id].internal then tostring(item.rounds or 0) else "-"
+	end
+	if roundsText then
+		local r = Theme.label(roundsText, 12, Theme.Fonts.Mono)
+		r.TextXAlignment = Enum.TextXAlignment.Right
+		r.TextYAlignment = Enum.TextYAlignment.Bottom
+		r.Size = UDim2.new(1, -4, 1, -2)
+		r.TextColor3 = Theme.Colors.Accent
+		r.Parent = f
+	end
 	if item.amount > 1 then
 		local amt = Theme.label("x" .. item.amount, 13, Theme.Fonts.Mono)
 		amt.TextXAlignment = Enum.TextXAlignment.Right
@@ -282,6 +328,10 @@ local function quickAction(item: Item, source: string)
 	end
 	if source == "Ground" then
 		send({ type = "Pickup", uid = item.uid })
+	elseif def.category == "Ammo" then
+		send({ type = "QuickLoad", uid = item.uid })
+	elseif def.category == "Magazine" then
+		send({ type = "Unload", uid = item.uid })
 	elseif def.use then
 		send({ type = "Use", uid = item.uid })
 	elseif def.slot and source:sub(1, 6) ~= "Equip:" then
@@ -729,6 +779,17 @@ end
 -- Open / close & input
 ---------------------------------------------------------------------------
 
+local stateListeners: { () -> () } = {}
+
+-- Latest inventory snapshot from the server (read-only).
+function InventoryUI.getState(): { equipment: { [string]: Item }, pockets: { Item } }
+	return state
+end
+
+function InventoryUI.onState(fn: () -> ())
+	table.insert(stateListeners, fn)
+end
+
 function InventoryUI.isOpen(): boolean
 	return open
 end
@@ -758,6 +819,9 @@ function InventoryUI.start()
 		if msg.kind == "State" then
 			state.equipment = msg.equipment or {}
 			state.pockets = msg.pockets or {}
+			for _, fn in stateListeners do
+				task.spawn(fn)
+			end
 			if open and not drag then
 				InventoryUI.redraw()
 			end

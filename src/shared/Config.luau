@@ -116,6 +116,16 @@ Config.UseAnimations = {
 	Medkit = "",
 }
 
+-- Gunshot sounds per weapon id (rbxassetid://...). Empty = silent.
+-- Pick sounds in the Creator Store and paste their ids here.
+Config.WeaponSounds = {
+	Pistol = "",
+	Shotgun = "",
+	AKRifle = "",
+	MarksmanRifle = "",
+	BoltRifle = "",
+}
+
 Config.CombatLog = {
 	BodyLingerSeconds = 30,
 }

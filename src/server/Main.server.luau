@@ -15,6 +15,7 @@ local CombatLogService = require(Services.CombatLogService)
 local LightingSetup = require(Services.LightingSetup)
 local DevMap = require(Services.DevMap)
 local StanceService = require(Services.StanceService)
+local WeaponService = require(Services.WeaponService)
 
 -- Each place sets Workspace attribute Map = "Desert" or "Snow".
 local mapName = (workspace:GetAttribute("Map") :: string?) or "Desert"
@@ -27,6 +28,7 @@ LightingSetup.apply(mapName)
 InventoryService.start()
 SurvivalService.start()
 StanceService.start()
+WeaponService.start()
 LootService.start()
 
 ---------------------------------------------------------------------------
@@ -83,6 +85,7 @@ end
 
 local function onPlayerAdded(player: Player)
 	player.CharacterAdded:Connect(function(character)
+		WeaponService.reset(player)
 		local humanoid = character:WaitForChild("Humanoid") :: Humanoid
 		humanoid.Died:Once(function()
 			onDied(player, character)

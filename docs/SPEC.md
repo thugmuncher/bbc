@@ -23,6 +23,16 @@ zombies, hunger, sickness and the cold. When you die you drop everything.
 | Healing | Takes time, with an animation. **Rag** = slow (4s wrap, +15 HP over 10s). **Bandage** = fast (2s wrap, +25 HP over 5s). Medkit = 5s, +60 HP over 6s. You can walk but not sprint while using items. |
 | Animations | Every item use is animated: first-person arms for you, and arm poses plus the item in hand for other players. Real Animation Editor animations can replace them via `Config.UseAnimations`. |
 
+| Stances | Crouch (C), prone (Z), lean (hold Q/E), with crouch-walk, crawl and lean animations seen by everyone |
+| Death | All HUD disappears; the screen fades to colorless and blurry |
+| Ammo | Unturned magazines: load loose rounds into mags; reload swaps in your fullest mag. Shotgun loads shells one by one |
+| Armor | Helmets cut headshot damage, plate carrier cuts body damage; armor wears down |
+| Attachments | Hold T with a gun out: gun comes up close, click a slot, pick a part |
+| Scopes | Real 3D scopes you look through (lens, reticle inside, eyepiece ring), not an image overlay. Combat Optic (red dot), Holographic, ACOG 4x, ACOG Hybrid (4x + red dot on top, V to switch), PSO-1 4x, Blue Steel 4–8x (scroll) |
+| Grips | Vertical (less climb), Horizontal (less side kick, tighter hipfire), Mobility (faster reload, draw, aiming) |
+| Muzzles | Suppressor (decent), Specialized Suppressor (rare, bigger, better) |
+| Guns | Service Pistol, Pump Shotgun, AK Rifle, Marksman Rifle (DMR), Bolt-Action Rifle; Knife and Fire Axe |
+
 ## Defaults I picked (easy to change)
 - Infection is curable with Antibiotics or a Vaccine. Dying of it drops your loot like any other death.
 - You get wet from swimming and from rain, and dry off by fires, indoors, or slowly outdoors.

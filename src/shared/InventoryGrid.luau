@@ -13,6 +13,10 @@ export type Item = {
 	y: number,
 	rot: boolean,
 	contents: { Item }?, -- items stored inside clothing / backpacks
+	rounds: number?, -- magazines and tube-fed guns: bullets loaded
+	durability: number?, -- armor: 0..100
+	attachments: { [string]: Item }?, -- guns: Optic / Grip / Muzzle / Mag
+	mode: string?, -- guns: selected fire mode
 }
 
 local InventoryGrid = {}
@@ -109,6 +113,16 @@ function InventoryGrid.copy(item: Item): Item
 		y = item.y,
 		rot = item.rot,
 	}
+	c.rounds = item.rounds
+	c.durability = item.durability
+	c.mode = item.mode
+	if item.attachments then
+		local att = {}
+		for slot, a in item.attachments do
+			att[slot] = InventoryGrid.copy(a)
+		end
+		c.attachments = att
+	end
 	if item.contents then
 		local list = {}
 		for i, sub in item.contents do

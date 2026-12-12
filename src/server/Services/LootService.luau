@@ -53,10 +53,15 @@ end
 local function fill(s: Spawn)
 	local tier = (s.part:GetAttribute("Tier") :: string?) or "Civilian"
 	local id, amount = roll(tier)
+	-- A spawn with an Item attribute always spawns that exact item (test armory).
+	local fixed = s.part:GetAttribute("Item") :: string?
+	if fixed and ItemDefs.get(fixed) then
+		id, amount = fixed, (s.part:GetAttribute("Amount") :: number?) or 1
+	end
 	if not id then
 		return
 	end
-	local item = PlayerData.newItem(id, amount)
+	local item = PlayerData.lootItem(id, amount)
 	if ItemDefs.get(id) and (ItemDefs.get(id) :: ItemDefs.ItemDef).grid then
 		item.contents = {}
 	end
@@ -107,9 +112,10 @@ function LootService.start()
 					continue -- still has its item
 				end
 				s.uid = nil
+				local fixed = s.part:GetAttribute("Item") ~= nil -- test armory: refill fast
 				if not s.refillAt then
-					s.refillAt = now + math.random(Config.Loot.RespawnMin, Config.Loot.RespawnMax)
-				elseif now >= s.refillAt and not playerNear(s.part.Position) then
+					s.refillAt = now + (if fixed then 5 else math.random(Config.Loot.RespawnMin, Config.Loot.RespawnMax))
+				elseif now >= s.refillAt and (fixed or not playerNear(s.part.Position)) then
 					fill(s)
 				end
 			end

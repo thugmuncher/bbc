@@ -15,6 +15,7 @@ local Config = require(Shared.Config)
 local ItemDefs = require(Shared.ItemDefs)
 local InventoryGrid = require(Shared.InventoryGrid)
 local Remotes = require(Shared.Remotes)
+local WeaponDefs = require(Shared.WeaponDefs)
 
 local Services = script.Parent
 local PlayerData = require(Services.PlayerData)
@@ -28,6 +29,9 @@ local InventoryService = {}
 -- Set by SurvivalService: applies an item's use effect. Returns false to refuse
 -- (e.g. using a splint with no broken leg).
 InventoryService.applyUse = nil :: ((player: Player, effect: ItemDefs.UseEffect) -> (boolean, string?))?
+
+-- Set by WeaponService: called after every inventory change.
+InventoryService.onChanged = nil :: ((player: Player) -> ())?
 
 local AUTO_ORDER = { "Pockets", "Shirt", "Pants", "Vest", "Backpack" }
 
@@ -128,6 +132,9 @@ function InventoryService.sendState(player: Player)
 	end
 	Remotes.InventorySync:FireClient(player, { kind = "State", equipment = equipment, pockets = pockets })
 	updateGearAttributes(player, data)
+	if InventoryService.onChanged then
+		InventoryService.onChanged(player)
+	end
 end
 
 local function notify(player: Player, text: string)
@@ -249,6 +256,28 @@ local function dropPosition(player: Player): Vector3?
 	return hrp.Position + forward + jitter
 end
 
+-- Loads loose ammo into a magazine or a tube-fed gun. Returns rounds moved.
+local function loadInto(target: Item, ammo: Item): number
+	local capacity: number? = nil
+	local mag = WeaponDefs.Mags[target.id]
+	if mag and mag.ammo == ammo.id then
+		capacity = mag.capacity
+	else
+		local gun = WeaponDefs.Guns[target.id]
+		if gun and gun.internal and gun.ammo == ammo.id then
+			capacity = gun.internal
+		end
+	end
+	if not capacity then
+		return 0
+	end
+	local room = capacity - (target.rounds or 0)
+	local moved = math.clamp(ammo.amount, 0, room)
+	target.rounds = (target.rounds or 0) + moved
+	ammo.amount -= moved
+	return moved
+end
+
 local actions = {}
 
 -- Sync {}: client asks for a fresh copy of its inventory (e.g. on load).
@@ -278,6 +307,12 @@ function actions.Move(player: Player, data: Data, req: any): (boolean, string?)
 	local targetList = getContainer(data, to)
 	if targetList and typeof(req.x) == "number" and typeof(req.y) == "number" then
 		local under = InventoryGrid.itemAt(targetList, req.x, req.y, sizeOf)
+		if under and under.uid ~= item.uid and loadInto(under, item) > 0 then
+			if item.amount <= 0 then
+				removeFrom(data, item, where, list)
+			end
+			return true
+		end
 		if under and under.uid ~= item.uid and under.id == item.id then
 			local moved = mergeInto(under, item)
 			if moved > 0 then
@@ -352,6 +387,72 @@ function actions.Pickup(player: Player, data: Data, req: any): (boolean, string?
 		return true
 	end
 	return ok, reason
+end
+
+-- Unload { uid }: empties a magazine back into loose ammo.
+function actions.Unload(player: Player, data: Data, req: any): (boolean, string?)
+	local item = findItem(data, req.uid)
+	local mag = item and WeaponDefs.Mags[item.id]
+	if not item or not mag or (item.rounds or 0) <= 0 then
+		return false, nil
+	end
+	local ammo = PlayerData.newItem(mag.ammo, item.rounds)
+	item.rounds = 0
+	local ok = autoPlace(data, ammo)
+	if not ok or ammo.amount > 0 and not findItem(data, ammo.uid) then
+		local pos = dropPosition(player)
+		if pos and ammo.amount > 0 then
+			GroundItems.spawn(ammo, pos, Config.Loot.DroppedItemLifetime)
+		end
+	end
+	return true
+end
+
+-- QuickLoad { uid }: right-click ammo to fill your magazines (fullest first).
+function actions.QuickLoad(_player: Player, data: Data, req: any): (boolean, string?)
+	local ammo, where, list = findItem(data, req.uid)
+	if not ammo or not where then
+		return false, nil
+	end
+	local targets: { Item } = {}
+	for _, containerId in AUTO_ORDER do
+		local l = getContainer(data, containerId)
+		if l then
+			for _, it in l do
+				local mag = WeaponDefs.Mags[it.id]
+				if mag and mag.ammo == ammo.id then
+					table.insert(targets, it)
+				end
+			end
+		end
+	end
+	-- also the magazines in your equipped guns, and tube-fed guns
+	for _, slot in { "Primary", "Secondary" } do
+		local gun = data.equipment[slot]
+		if gun then
+			if gun.attachments and gun.attachments.Mag then
+				table.insert(targets, gun.attachments.Mag)
+			end
+			table.insert(targets, gun)
+		end
+	end
+	table.sort(targets, function(a, b)
+		return (a.rounds or 0) > (b.rounds or 0)
+	end)
+	local moved = 0
+	for _, t in targets do
+		moved += loadInto(t, ammo)
+		if ammo.amount <= 0 then
+			break
+		end
+	end
+	if ammo.amount <= 0 then
+		removeFrom(data, ammo, where, list)
+	end
+	if moved == 0 then
+		return false, "No magazine for that ammo"
+	end
+	return true
 end
 
 -- Split { uid }: halves a stack into the first free spot of the same container.
@@ -494,6 +595,27 @@ function InventoryService.start()
 		budget[player] = nil
 		using[player] = nil
 	end)
+end
+
+-- Helpers for WeaponService.
+InventoryService.findItem = findItem
+InventoryService.removeFrom = removeFrom
+InventoryService.getContainer = getContainer
+InventoryService.notify = notify
+InventoryService.AUTO_ORDER = AUTO_ORDER
+
+-- Puts an item into the inventory anywhere it fits, else on the ground.
+function InventoryService.giveOrDrop(player: Player, data: Data, item: Item)
+	local ok = autoPlace(data, item)
+	if ok and (item.amount <= 0 or findItem(data, item.uid)) then
+		return
+	end
+	if item.amount > 0 then
+		local pos = dropPosition(player)
+		if pos then
+			GroundItems.spawn(item, pos, Config.Loot.DroppedItemLifetime)
+		end
+	end
 end
 
 -- Drops everything a player has around `position` (death / killed logout body).
