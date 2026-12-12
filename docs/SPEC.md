@@ -32,6 +32,13 @@ zombies, hunger, sickness and the cold. When you die you drop everything.
 | Grips | Vertical (less climb), Horizontal (less side kick, tighter hipfire), Mobility (faster reload, draw, aiming) |
 | Muzzles | Suppressor (decent), Specialized Suppressor (rare, bigger, better) |
 | Guns | Service Pistol, Pump Shotgun, AK Rifle, Marksman Rifle (DMR), Bolt-Action Rifle; Knife and Fire Axe |
+| Weapon feel | Tarkov-like: footstep-synced bob, mouse-inertia sway, strafe tilt, landing dip, breathing sway while aiming (hold Shift to steady), real projected lasers and weapon lights |
+| Characters | Blocky R15 for everyone (avatar skin colour, face and hair kept). Procedural realistic walk/run gait |
+| Gear | DayZ-style 3D gear built in Blender: helmets (riot, tactical, military, assault visor, spec ops + flip-down NVG), vests (tactical, assault, stab, civilian, military, spec ops), backpacks (school, duffle, hiking, assault, ALICE, rucksack), layered clothing |
+| Camos | Desert map: desert camo, tan. Snow map: snow camo, snow woodland. Both: black. Patrol gear: oak green/brown, Flora, Berezka, TTsKO, Partizan |
+| Day/night | 40 min day, 15 min night; nights are really dark (flashlights, NVG) |
+| Zombies | Groups of 6–15 at locations, only while a player is near; ~80 per server; respawn after a group is cleared. Variants by location (civilian, cop, military, militia), same health, matching loot. Unturned-style: sight + hearing, crouch/prone/night/stealth help, lights at night give you away |
+| Mega zombies | Rare, huge, tank-like: ground slam up close, throws rocks at range. With airdrops and toxic zones, the only source of spec ops loot (ALICE packs, rucksacks, spec ops gear, rare attachments, explosives) |
 
 ## Defaults I picked (easy to change)
 - Infection is curable with Antibiotics or a Vaccine. Dying of it drops your loot like any other death.
@@ -46,6 +53,7 @@ zombies, hunger, sickness and the cold. When you die you drop everything.
 2. **Stances, lean, death screen** ✅
 3. **Guns & melee** ✅: 5 guns + 2 melee, magazines, armor, attachment screen, 3D scopes, grips, suppressors, recoil, bullet drop, hitmarkers
    - Still needed: gunshot sounds (asset ids), real Blender gun models, Animation Editor animations to replace the built-in ones
-4. Zombies (AI, immunity damage, loot drops)
+4. **Gear, camos, weapon feel, day/night, zombies** ✅: Blender gear, camo textures, lasers/lights, NVG, zombies + mega zombie, grenades
+   - Still needed: import the FBX and upload camo PNGs (see README), zombie sounds, playtesting and tuning
 5. Real maps: Desert first, then Snowy Island (Blender props and buildings)
 6. Airdrops, campfires you can build, map-select menu
