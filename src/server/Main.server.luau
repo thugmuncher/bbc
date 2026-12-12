@@ -16,6 +16,7 @@ local LightingSetup = require(Services.LightingSetup)
 local DevMap = require(Services.DevMap)
 local StanceService = require(Services.StanceService)
 local WeaponService = require(Services.WeaponService)
+local GearService = require(Services.GearService)
 
 -- Each place sets Workspace attribute Map = "Desert" or "Snow".
 local mapName = (workspace:GetAttribute("Map") :: string?) or "Desert"
@@ -29,6 +30,7 @@ InventoryService.start()
 SurvivalService.start()
 StanceService.start()
 WeaponService.start()
+GearService.start()
 LootService.start()
 
 ---------------------------------------------------------------------------
@@ -42,6 +44,17 @@ local function snapshot(player: Player, data: PlayerData.Data)
 	if hrp and humanoid and humanoid.Health > 0 then
 		local p = hrp.Position
 		data.positions[mapName] = { p.X, p.Y, p.Z }
+	end
+end
+
+-- Everyone spawns as the blocky R15 character (see GearService).
+local function loadCharacter(player: Player)
+	local desc = GearService.blockyDescription(player)
+	local ok = pcall(function()
+		(player :: any):LoadCharacterWithHumanoidDescriptionAsync(desc)
+	end)
+	if not ok then
+		player:LoadCharacterWithHumanoidDescription(desc) -- older engine builds
 	end
 end
 
@@ -60,7 +73,7 @@ local function onDied(player: Player, character: Model)
 
 	task.delay(Players.RespawnTime, function()
 		if player.Parent and PlayerData.get(player) == fresh then
-			player:LoadCharacter()
+			loadCharacter(player)
 		end
 	end)
 end
@@ -76,7 +89,7 @@ local function spawnCharacter(player: Player, at: Vector3?)
 			end
 		end
 	end)
-	player:LoadCharacter()
+	loadCharacter(player)
 end
 
 ---------------------------------------------------------------------------
