@@ -24,6 +24,22 @@ Config.Movement = {
 	SprintSpeed = 20,
 	BrokenLegSpeed = 7,
 	JumpPower = 42,
+
+	-- Stances (C = crouch, Z = prone) and leaning (hold Q / E)
+	CrouchSpeed = 7,
+	ProneSpeed = 2.6,
+	CrouchHipDrop = 1.05, -- how much lower the body sits when crouched
+	LeanAngle = 16, -- degrees the upper body and camera tilt
+	LeanOffset = 1.15, -- studs the camera slides sideways
+}
+
+-- Optional real stance animations (Animation Editor ids). Empty = the built-in
+-- procedural poses are used.
+Config.StanceAnimations = {
+	CrouchIdle = "",
+	CrouchWalk = "",
+	ProneIdle = "",
+	ProneCrawl = "",
 }
 
 Config.Survival = {

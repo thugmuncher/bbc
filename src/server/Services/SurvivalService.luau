@@ -354,7 +354,8 @@ local function updatePlayer(player: Player, st: State, dt: number)
 	local brokenLeg = flag(player, "BrokenLeg")
 	local moving = humanoid.MoveDirection.Magnitude > 0.1
 	local usingItem = character:GetAttribute("UseAnim") ~= nil
-	local sprinting = st.sprintIntent and moving and stamina > 0 and not brokenLeg and not usingItem
+	local stance = (character:GetAttribute("Stance") :: string?) or "Stand"
+	local sprinting = st.sprintIntent and moving and stamina > 0 and not brokenLeg and not usingItem and stance == "Stand"
 	if sprinting then
 		stamina = math.max(0, stamina - S.SprintDrain * dt)
 		st.lastStaminaUse = now
@@ -370,14 +371,19 @@ local function updatePlayer(player: Player, st: State, dt: number)
 	if brokenLeg then
 		speed = math.min(speed, M.BrokenLegSpeed)
 	end
+	if stance == "Crouch" then
+		speed = math.min(speed, M.CrouchSpeed)
+	elseif stance == "Prone" then
+		speed = math.min(speed, M.ProneSpeed)
+	end
 	humanoid.WalkSpeed = speed
 	humanoid.UseJumpPower = true
-	humanoid.JumpPower = (stamina >= S.JumpCost and not brokenLeg) and M.JumpPower or 0
+	humanoid.JumpPower = (stamina >= S.JumpCost and not brokenLeg and stance == "Stand") and M.JumpPower or 0
 
 	-- Falling (server-side ground raycast, so clients can't skip fall damage)
 	groundParams.FilterDescendantsInstances = { character }
 	local down = workspace:Raycast(hrp.Position, Vector3.new(0, -6, 0), groundParams)
-	local onGround = down ~= nil and (hrp.Position.Y - down.Position.Y) <= 3.6
+	local onGround = down ~= nil and (hrp.Position.Y - down.Position.Y) <= humanoid.HipHeight + hrp.Size.Y / 2 + 0.6
 	if not onGround then
 		if not st.airborne then
 			st.airborne = true

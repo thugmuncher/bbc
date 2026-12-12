@@ -14,6 +14,7 @@ local LootService = require(Services.LootService)
 local CombatLogService = require(Services.CombatLogService)
 local LightingSetup = require(Services.LightingSetup)
 local DevMap = require(Services.DevMap)
+local StanceService = require(Services.StanceService)
 
 -- Each place sets Workspace attribute Map = "Desert" or "Snow".
 local mapName = (workspace:GetAttribute("Map") :: string?) or "Desert"
@@ -25,6 +26,7 @@ DevMap.buildIfEmpty(mapName)
 LightingSetup.apply(mapName)
 InventoryService.start()
 SurvivalService.start()
+StanceService.start()
 LootService.start()
 
 ---------------------------------------------------------------------------
