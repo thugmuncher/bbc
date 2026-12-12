@@ -17,6 +17,8 @@ local DevMap = require(Services.DevMap)
 local StanceService = require(Services.StanceService)
 local WeaponService = require(Services.WeaponService)
 local GearService = require(Services.GearService)
+local ZombieService = require(Services.ZombieService)
+local Explosives = require(Services.Explosives)
 
 -- Each place sets Workspace attribute Map = "Desert" or "Snow".
 local mapName = (workspace:GetAttribute("Map") :: string?) or "Desert"
@@ -32,6 +34,16 @@ StanceService.start()
 WeaponService.start()
 GearService.start()
 LootService.start()
+ZombieService.start()
+
+-- Gunshots wake zombies up; shooting one makes it (and its friends) come for you.
+WeaponService.onNoise = function(pos, range, player)
+	ZombieService.noise(pos, range * Config.Zombies.HearFactor, player)
+end
+WeaponService.onHitNpc = function(model, attacker)
+	ZombieService.aggro(model, attacker)
+end
+InventoryService.throwHandler = Explosives.throw
 
 ---------------------------------------------------------------------------
 -- Helpers

@@ -206,6 +206,7 @@ damageArrow.Visible = false
 damageArrow.Parent = gui
 local damageFrom: Vector3? = nil
 local damageUntil = 0
+local shakeAmount = 0 -- camera shake from slams, rocks and explosions
 
 local function flashHit(head: boolean, killed: boolean)
 	local color = if killed then Color3.fromRGB(230, 50, 40) elseif head then Color3.fromRGB(255, 210, 60) else Color3.new(1, 1, 1)
@@ -1003,6 +1004,10 @@ function WeaponController.start()
 			end
 		elseif msg.kind == "HitConfirm" then
 			flashHit(msg.head == true, msg.killed == true)
+		elseif msg.kind == "Shake" then
+			if typeof(msg.amount) == "number" then
+				shakeAmount = math.clamp(math.max(shakeAmount, msg.amount), 0, 1.5)
+			end
 		elseif msg.kind == "Damaged" then
 			damageFrom = msg.from
 			damageUntil = os.clock() + 1.2
@@ -1029,6 +1034,12 @@ function WeaponController.start()
 		if cam and held.gun then
 			updateBreath(dt)
 			cam.CFrame = cam.CFrame * CFrame.Angles(rad(recoilPitch + breathPitch), rad(recoilYaw + breathYaw), 0)
+		end
+		if cam and shakeAmount > 0.01 then
+			local t = os.clock()
+			local a = shakeAmount * 2.2
+			cam.CFrame = cam.CFrame * CFrame.Angles(rad(math.noise(t * 18, 1) * a), rad(math.noise(t * 18, 2) * a), rad(math.noise(t * 18, 3) * a))
+			shakeAmount *= math.exp(-dt * 3.5)
 		end
 		if triggerDown and held.gun and currentMode() == "Auto" then
 			fire()

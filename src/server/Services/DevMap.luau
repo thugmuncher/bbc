@@ -229,6 +229,24 @@ function DevMap.buildIfEmpty(mapName: string)
 	end
 
 	-- Pond (terrain water sitting on the ground; it doesn't flow in Roblox)
+	-- Zombie groups around the edges (walk up to them to wake them).
+	local function zombieZone(name: string, pos: Vector3, variant: string, count: number, megaChance: number?)
+		local z = part({ Name = "ZombieZone_" .. name, Size = Vector3.new(4, 1, 4), Position = pos, Transparency = 1, CanCollide = false })
+		z:SetAttribute("Variant", variant)
+		z:SetAttribute("Count", count)
+		z:SetAttribute("Radius", 25)
+		z:SetAttribute("ActivateDistance", 130)
+		if megaChance then
+			z:SetAttribute("MegaChance", megaChance)
+		end
+		CollectionService:AddTag(z, "ZombieZone")
+	end
+	zombieZone("Civilian", Vector3.new(-170, 1, -150), "Civilian", 8)
+	zombieZone("Cop", Vector3.new(170, 1, -160), "Cop", 6)
+	zombieZone("Military", Vector3.new(220, 1, 210), "Military", 10)
+	zombieZone("Militia", Vector3.new(-220, 1, 170), "Militia", 7)
+	zombieZone("Mega", Vector3.new(-260, 1, -280), "Military", 3, 1) -- always has a mega zombie
+
 	workspace.Terrain:FillBlock(CFrame.new(20, 3, 60), Vector3.new(24, 6, 24), Enum.Material.Water)
 end
 

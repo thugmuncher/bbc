@@ -13,6 +13,7 @@
 -- If Config.StanceAnimations has real animation ids, your own character plays
 -- those instead (they replicate to everyone) and the procedural legs are off.
 
+local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -176,6 +177,66 @@ standing = function(rig: Rig, t: { [string]: CFrame }, speed: number, leanRoll: 
 		if not busy then
 			mix("RightShoulder", CFrame.Angles(rad(15), 0, rad(22)))
 			mix("LeftShoulder", CFrame.Angles(rad(15), 0, -rad(22)))
+		end
+	end
+
+	-- Zombie attacks: the server stamps the start time (server clock) in an
+	-- attribute; everyone plays the same pose from it.
+	if zombie or mega then
+		local now = workspace:GetServerTimeNow()
+		local function since(name: string): number
+			local at = rig.character:GetAttribute(name) :: number?
+			return if at then now - at else math.huge
+		end
+		local function ease(x: number): number
+			x = math.clamp(x, 0, 1)
+			return x * x * (3 - 2 * x)
+		end
+		-- one-armed swipe: raise (0.2s), slash down and across (0.12s), recover
+		local sw = since("AttackAt")
+		if sw < 0.7 then
+			local side = if (rig.character:GetAttribute("AttackSide") :: number? or 1) > 0 then "Right" else "Left"
+			local sign = if side == "Right" then 1 else -1
+			local up = ease(sw / 0.2)
+			local down = ease((sw - 0.2) / 0.12)
+			local back = ease((sw - 0.4) / 0.3)
+			local shoulder = lerp(lerp(rad(80), rad(165), up), rad(35), down)
+			local across = lerp(0, rad(-sign * 35), down)
+			local w = 1 - back
+			t[side .. "Shoulder"] = (t[side .. "Shoulder"] or ID):Lerp(CFrame.Angles(shoulder, across, rad(sign * -10)), w)
+			t[side .. "Elbow"] = (t[side .. "Elbow"] or ID):Lerp(CFrame.Angles(lerp(rad(50), rad(5), down), 0, 0), w)
+			t.Waist = (t.Waist or ID) * CFrame.Angles(0, lerp(rad(sign * 18), rad(-sign * 22), down) * w, 0)
+		end
+		-- mega: rock throw. Dig in and lift overhead (1.0s), hurl, follow through.
+		local th = since("ThrowAt")
+		if th < 1.6 then
+			local lift = ease(th / 1.0)
+			local hurl = ease((th - 1.0) / 0.15)
+			local back = ease((th - 1.25) / 0.35)
+			local w = 1 - back
+			local arms = lerp(lerp(rad(-10), rad(200), lift), rad(60), hurl)
+			for _, side in { "Right", "Left" } do
+				local sign = if side == "Right" then 1 else -1
+				t[side .. "Shoulder"] = (t[side .. "Shoulder"] or ID):Lerp(CFrame.Angles(arms, 0, rad(sign * 12)), w)
+				t[side .. "Elbow"] = (t[side .. "Elbow"] or ID):Lerp(CFrame.Angles(lerp(rad(70), rad(10), hurl), 0, 0), w)
+			end
+			t.Waist = (t.Waist or ID):Lerp(CFrame.Angles(lerp(lerp(rad(-20), rad(18), lift), rad(-35), hurl), 0, 0), w)
+		end
+		-- mega: two-handed ground slam
+		local sl = since("SlamAt")
+		if sl < 1.1 then
+			local lift = ease(sl / 0.45)
+			local smash = ease((sl - 0.45) / 0.12)
+			local back = ease((sl - 0.75) / 0.35)
+			local w = 1 - back
+			local arms = lerp(lerp(rad(-8), rad(190), lift), rad(40), smash)
+			for _, side in { "Right", "Left" } do
+				local sign = if side == "Right" then 1 else -1
+				t[side .. "Shoulder"] = (t[side .. "Shoulder"] or ID):Lerp(CFrame.Angles(arms, 0, rad(sign * 8)), w)
+				t[side .. "Elbow"] = (t[side .. "Elbow"] or ID):Lerp(CFrame.Angles(rad(15), 0, 0), w)
+			end
+			t.Waist = (t.Waist or ID):Lerp(CFrame.Angles(lerp(rad(12), rad(-40), smash), 0, 0), w)
+			t.Root = (t.Root or ID) * CFrame.new(0, -0.6 * smash * w, 0)
 		end
 	end
 end
@@ -410,6 +471,20 @@ function CharacterPoser.start()
 		watch(p)
 	end
 	Players.PlayerAdded:Connect(watch)
+	-- zombies (tagged by the server)
+	local function zombie(inst: Instance)
+		if inst:IsA("Model") then
+			task.spawn(function()
+				if inst:WaitForChild("HumanoidRootPart", 10) then
+					CharacterPoser.add(inst)
+				end
+			end)
+		end
+	end
+	for _, z in CollectionService:GetTagged("Zombie") do
+		zombie(z)
+	end
+	CollectionService:GetInstanceAddedSignal("Zombie"):Connect(zombie)
 	-- Stepped runs after the Animator, so these override walk/idle animations.
 	RunService.Stepped:Connect(function(_, dt)
 		step(dt)

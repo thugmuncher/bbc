@@ -30,6 +30,9 @@ local InventoryService = {}
 -- (e.g. using a splint with no broken leg).
 InventoryService.applyUse = nil :: ((player: Player, effect: ItemDefs.UseEffect) -> (boolean, string?))?
 
+-- Set by Main (Explosives.throw): throws a grenade; false = can't right now.
+InventoryService.throwHandler = nil :: ((player: Player, dir: Vector3) -> boolean)?
+
 -- Called after every inventory change (WeaponService, GearService listen).
 local changedListeners: { (player: Player) -> () } = {}
 function InventoryService.onChanged(fn: (player: Player) -> ())
@@ -502,6 +505,36 @@ function actions.ToggleLight(player: Player, data: Data, _req: any): (boolean, s
 	end
 	character:SetAttribute("Light", not character:GetAttribute("Light"))
 	return true
+end
+
+-- Throw { dir }: throw a frag grenade (G) along the camera's aim.
+function actions.Throw(player: Player, data: Data, req: any): (boolean, string?)
+	local dir = req.dir
+	if typeof(dir) ~= "Vector3" or dir.Magnitude < 0.5 or dir.Magnitude > 1.5 or dir ~= dir then
+		return false, nil
+	end
+	local throw = InventoryService.throwHandler
+	if not throw then
+		return false, nil
+	end
+	for _, containerId in AUTO_ORDER do
+		local list = getContainer(data, containerId)
+		if list then
+			for _, it in list do
+				if it.id == "FragGrenade" then
+					if not throw(player, dir) then
+						return false, nil
+					end
+					it.amount -= 1
+					if it.amount <= 0 then
+						removeFrom(data, it, containerId, list)
+					end
+					return true
+				end
+			end
+		end
+	end
+	return false, "You don't have a grenade"
 end
 
 -- QuickLoad { uid }: right-click ammo to fill your magazines (fullest first).

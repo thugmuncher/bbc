@@ -127,6 +127,65 @@ Config.WeaponSounds = {
 }
 
 -- Day / night. Nights are truly dark: bring a flashlight or night vision.
+-- Zombies spawn in groups at map locations (parts tagged "ZombieZone"), only
+-- while a player is near. A cleared group comes back after RespawnSeconds,
+-- next time someone walks up.
+Config.Zombies = {
+	Enabled = true,
+	MaxTotal = 80, -- per server
+	GroupMin = 6,
+	GroupMax = 15,
+	ZoneRadius = 40, -- default spread around a zone part
+	ActivateDistance = 220, -- a player this close wakes the group up
+	DespawnDistance = 320, -- nobody within this for DespawnDelay = group goes back to sleep
+	DespawnDelay = 25,
+	RespawnSeconds = 360, -- after a group is wiped out
+	Health = 100, -- every variant is the same
+	WalkSpeed = 5,
+	RunSpeed = 17, -- sprinting players (20) can just outrun them
+	SightRange = 70,
+	SightNight = 0.45, -- sight multiplier at night (lights on cancel this)
+	SightCrouch = 0.6,
+	SightProne = 0.35,
+	FOV = 140, -- degrees
+	TouchRange = 6, -- always noticed this close
+	HearFactor = 0.6, -- gunshots are heard at soundRange * this
+	LoseTargetAfter = 8, -- seconds out of sight before giving up
+	AttackRange = 4.6,
+	AttackCooldown = 1.15,
+	DamageMin = 9,
+	DamageMax = 15,
+	CorpseSeconds = 20,
+	Mega = {
+		Chance = 0.05, -- per group spawn (Military zones x2); MegaChance attribute overrides
+		Health = 1600,
+		WalkSpeed = 8,
+		RunSpeed = 18,
+		SightRange = 110,
+		SlamRange = 9,
+		SlamDamage = 38,
+		SlamRadius = 11,
+		SlamCooldown = 2.4,
+		ThrowRangeMin = 22,
+		ThrowRangeMax = 140,
+		ThrowCooldown = 7,
+		RockSpeed = 95,
+		RockDamage = 55, -- direct hit
+		RockSplash = 22,
+		RockRadius = 9,
+	},
+}
+
+-- Grenades
+Config.Grenade = {
+	Fuse = 3.5,
+	ThrowSpeed = 62,
+	Damage = 160, -- at the centre
+	Radius = 22,
+	NoiseRange = 400,
+	Cooldown = 1.2,
+}
+
 Config.DayNight = {
 	Enabled = true,
 	DayMinutes = 40, -- real minutes from 06:00 to 18:00

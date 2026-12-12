@@ -211,6 +211,16 @@ function TacticalLights.start()
 		end
 		return Enum.ContextActionResult.Sink
 	end, false, Enum.KeyCode.N)
+	-- G: throw a frag grenade where you're looking
+	ContextActionService:BindAction("ThrowGrenade", function(_, state)
+		if state == Enum.UserInputState.Begin then
+			local cam = workspace.CurrentCamera
+			if cam then
+				Remotes.InventoryAction:FireServer({ type = "Throw", dir = cam.CFrame.LookVector })
+			end
+		end
+		return Enum.ContextActionResult.Sink
+	end, false, Enum.KeyCode.G)
 	-- after the viewmodel has been placed (Weapons runs at Camera + 3)
 	RunService:BindToRenderStep("TacticalLights", Enum.RenderPriority.Camera.Value + 4, update)
 end
