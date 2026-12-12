@@ -147,6 +147,51 @@ def cyl(C, axis, r, L, seg=10, c=0.03, caps=True):
     return verts, faces, 40.0
 
 
+def soft(O, U, V, N, outline, depth, r=0.12, steps=3, flat=0.04):
+    """Rounded soft-goods volume: outline pushed out along N with a quarter-round shoulder."""
+    O = Vector(O)
+    rings = [(0.0, 0.0), (0.0, depth - r)]
+    for k in range(1, steps + 1):
+        a = math.radians(90 * k / steps)
+        rings.append((r * (1 - math.cos(a)), depth - r + r * math.sin(a)))
+    rings.append((r + flat, depth))
+    verts, faces, n = [], [], len(outline)
+    for off, d in rings:
+        poly = offset_poly(outline, off) if off > 0 else outline
+        verts += [O + U * p[0] + V * p[1] + N * d for p in poly]
+    for q in range(len(rings) - 1):
+        for i in range(n):
+            j = (i + 1) % n
+            faces.append([q * n + i, q * n + j, (q + 1) * n + j, (q + 1) * n + i])
+    last = (len(rings) - 1) * n
+    faces.append([last + i for i in range(n)])
+    return verts, faces, 50.0
+
+
+def arc(a0, a1, step):
+    n = max(1, round((a1 - a0) / step))
+    return [a0 + (a1 - a0) * i / n for i in range(n + 1)]
+
+
+def lathe(fn, thetas, closed=False, pole=None):
+    """Revolve a profile [(r, z), ...] (may vary with angle) about the Z axis. Angle 0 = front (-Y), in degrees."""
+    verts, faces, m = [], [], len(thetas)
+    for th in thetas:
+        prof = fn(th) if callable(fn) else fn
+        n = len(prof)
+        s, c = math.sin(math.radians(th)), math.cos(math.radians(th))
+        verts += [Vector((r * s, -r * c, z)) for r, z in prof]
+    for i in range(m if closed else m - 1):
+        j = (i + 1) % m
+        for k in range(n - 1):
+            faces.append([i * n + k, j * n + k, j * n + k + 1, i * n + k + 1])
+        if pole is not None:
+            faces.append([i * n + n - 1, j * n + n - 1, m * n])
+    if pole is not None:
+        verts.append(Vector((0, 0, pole)))
+    return verts, faces, 42.0
+
+
 # ------------------------------------------------------------ item builder
 class Item:
     def __init__(self, name, kind, attach="UpperTorso"):
@@ -271,7 +316,21 @@ def mannequin():
     bmesh.ops.translate(bm, verts=bm.verts, vec=(0, 0, 2.6))
     bm.to_mesh(me)
     bm.free()
+    for p in me.polygons:
+        p.use_smooth = True
+    me.set_sharp_from_angle(angle=1.0)
     out.append(bpy.data.objects.new("MQ_Head", me))
+    dark = bpy.data.materials.new("MQ_Eyes")
+    dark.use_nodes = True
+    dark.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.01, 0.01, 0.01, 1)
+    for sx in (-1, 1):
+        em = bpy.data.meshes.new("MQ_Eye")
+        c, h = (sx * 0.2, 0.585, 2.66), (0.05, 0.02, 0.09)
+        em.from_pydata([(c[0] + a * h[0], c[1] + b * h[1], c[2] + d * h[2]) for a in (-1, 1) for b in (-1, 1) for d in (-1, 1)], [],
+                       [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)])
+        em.materials.append(dark)
+        eo = bpy.data.objects.new("MQ_Eye", em)
+        col.objects.link(eo)
     for o in out:
         o.data.materials.append(mat)
         col.objects.link(o)
@@ -306,7 +365,7 @@ def setup_render(res=640):
     return cam, tgt
 
 
-def run(kind, items, render=True, look=(0, 0, 1.1)):
+def run(kind, items, render=True, look=(0, 0, 1.1), views=None):
     """items: list of Item. Builds, checks, exports <kind>.fbx/.blend/.json and renders a contact sheet."""
     bpy.ops.wm.read_factory_settings(use_empty=True)
     mats = role_materials()
@@ -333,7 +392,7 @@ def run(kind, items, render=True, look=(0, 0, 1.1)):
     from PIL import Image
     cam, tgt = setup_render()
     tgt.location = look
-    views = [("front", (-5.5, 7.5, 3.2)), ("back", (5.5, -7.5, 3.2))]
+    views = views or [("front", (-5.5, 7.5, 3.2)), ("back", (5.5, -7.5, 3.2))]
     sheet = Image.new("RGB", (640 * len(items), 640 * len(views)))
     for i, (name, objs) in enumerate(built):
         for n2, o2 in built:

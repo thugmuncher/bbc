@@ -1,0 +1,344 @@
+[
+ {
+  "item": "Shemagh",
+  "kind": "Hat",
+  "mesh": "Shemagh_Skin",
+  "role": "Skin",
+  "attach": "Head",
+  "tris": 815,
+  "offset": [
+   0.0,
+   0.035,
+   -0.0
+  ],
+  "size": [
+   1.52,
+   1.27,
+   1.52
+  ],
+  "ok": true
+ },
+ {
+  "item": "Beanie",
+  "kind": "Hat",
+  "mesh": "Beanie_Skin",
+  "role": "Skin",
+  "attach": "Head",
+  "tris": 360,
+  "offset": [
+   0.0,
+   0.32,
+   -0.0
+  ],
+  "size": [
+   1.344,
+   0.72,
+   1.344
+  ],
+  "ok": true
+ },
+ {
+  "item": "RiotHelmet",
+  "kind": "Hat",
+  "mesh": "RiotHelmet_Skin",
+  "role": "Skin",
+  "attach": "Head",
+  "tris": 312,
+  "offset": [
+   0.0,
+   0.29,
+   -0.0
+  ],
+  "size": [
+   1.4,
+   0.82,
+   1.4
+  ],
+  "ok": true
+ },
+ {
+  "item": "RiotHelmet",
+  "kind": "Hat",
+  "mesh": "RiotHelmet_Glass",
+  "role": "Glass",
+  "attach": "Head",
+  "tris": 60,
+  "offset": [
+   0.0,
+   -0.1,
+   -0.446
+  ],
+  "size": [
+   1.507,
+   0.72,
+   0.638
+  ],
+  "ok": true
+ },
+ {
+  "item": "RiotHelmet",
+  "kind": "Hat",
+  "mesh": "RiotHelmet_Dark",
+  "role": "Dark",
+  "attach": "Head",
+  "tris": 384,
+  "offset": [
+   0.0,
+   -0.12,
+   0.01
+  ],
+  "size": [
+   1.56,
+   0.9,
+   1.58
+  ],
+  "ok": true
+ },
+ {
+  "item": "TacticalHelmet",
+  "kind": "Hat",
+  "mesh": "TacticalHelmet_Skin",
+  "role": "Skin",
+  "attach": "Head",
+  "tris": 312,
+  "offset": [
+   0.0,
+   0.3,
+   -0.0
+  ],
+  "size": [
+   1.36,
+   0.8,
+   1.36
+  ],
+  "ok": true
+ },
+ {
+  "item": "TacticalHelmet",
+  "kind": "Hat",
+  "mesh": "TacticalHelmet_Dark",
+  "role": "Dark",
+  "attach": "Head",
+  "tris": 266,
+  "offset": [
+   0.0,
+   -0.035,
+   -0.013
+  ],
+  "size": [
+   1.43,
+   1.07,
+   1.405
+  ],
+  "ok": true
+ },
+ {
+  "item": "MilitaryHelmet",
+  "kind": "Hat",
+  "mesh": "MilitaryHelmet_Skin",
+  "role": "Skin",
+  "attach": "Head",
+  "tris": 312,
+  "offset": [
+   0.0,
+   0.28,
+   -0.0
+  ],
+  "size": [
+   1.45,
+   0.84,
+   1.45
+  ],
+  "ok": true
+ },
+ {
+  "item": "MilitaryHelmet",
+  "kind": "Hat",
+  "mesh": "MilitaryHelmet_Dark",
+  "role": "Dark",
+  "attach": "Head",
+  "tris": 300,
+  "offset": [
+   0.0,
+   -0.115,
+   -0.0
+  ],
+  "size": [
+   1.404,
+   0.91,
+   1.404
+  ],
+  "ok": true
+ },
+ {
+  "item": "AssaultHelmet",
+  "kind": "Hat",
+  "mesh": "AssaultHelmet_Skin",
+  "role": "Skin",
+  "attach": "Head",
+  "tris": 532,
+  "offset": [
+   0.0,
+   0.15,
+   -0.03
+  ],
+  "size": [
+   1.48,
+   1.1,
+   1.46
+  ],
+  "ok": true
+ },
+ {
+  "item": "AssaultHelmet",
+  "kind": "Hat",
+  "mesh": "AssaultHelmet_Glass",
+  "role": "Glass",
+  "attach": "Head",
+  "tris": 24,
+  "offset": [
+   0.0,
+   0.06,
+   -0.481
+  ],
+  "size": [
+   1.398,
+   0.18,
+   0.508
+  ],
+  "ok": true
+ },
+ {
+  "item": "AssaultHelmet",
+  "kind": "Hat",
+  "mesh": "AssaultHelmet_Dark",
+  "role": "Dark",
+  "attach": "Head",
+  "tris": 216,
+  "offset": [
+   0.0,
+   0.008,
+   -0.024
+  ],
+  "size": [
+   1.55,
+   0.615,
+   1.488
+  ],
+  "ok": true
+ },
+ {
+  "item": "SpecOpsHelmet",
+  "kind": "Hat",
+  "mesh": "SpecOpsHelmet_Skin",
+  "role": "Skin",
+  "attach": "Head",
+  "tris": 410,
+  "offset": [
+   0.0,
+   0.31,
+   0.03
+  ],
+  "size": [
+   1.35,
+   0.78,
+   1.41
+  ],
+  "ok": true
+ },
+ {
+  "item": "SpecOpsHelmet",
+  "kind": "Hat",
+  "mesh": "SpecOpsHelmet_Dark",
+  "role": "Dark",
+  "attach": "Head",
+  "tris": 580,
+  "offset": [
+   0.016,
+   0.075,
+   -0.049
+  ],
+  "size": [
+   1.533,
+   1.25,
+   1.322
+  ],
+  "ok": true
+ },
+ {
+  "item": "NVG_Down",
+  "kind": "Hat",
+  "mesh": "NVG_Down_Dark",
+  "role": "Dark",
+  "attach": "Head",
+  "tris": 578,
+  "offset": [
+   0.0,
+   0.303,
+   -0.152
+  ],
+  "size": [
+   1.252,
+   0.661,
+   1.707
+  ],
+  "ok": true
+ },
+ {
+  "item": "NVG_Down",
+  "kind": "Hat",
+  "mesh": "NVG_Down_Lens",
+  "role": "Lens",
+  "attach": "Head",
+  "tris": 56,
+  "offset": [
+   0.0,
+   0.06,
+   -1.008
+  ],
+  "size": [
+   0.382,
+   0.132,
+   0.012
+  ],
+  "ok": true
+ },
+ {
+  "item": "NVG_Up",
+  "kind": "Hat",
+  "mesh": "NVG_Up_Dark",
+  "role": "Dark",
+  "attach": "Head",
+  "tris": 578,
+  "offset": [
+   0.0,
+   0.394,
+   -0.102
+  ],
+  "size": [
+   1.252,
+   0.478,
+   1.607
+  ],
+  "ok": true
+ },
+ {
+  "item": "NVG_Up",
+  "kind": "Hat",
+  "mesh": "NVG_Up_Lens",
+  "role": "Lens",
+  "attach": "Head",
+  "tris": 56,
+  "offset": [
+   0.0,
+   0.597,
+   -0.825
+  ],
+  "size": [
+   0.382,
+   0.046,
+   0.131
+  ],
+  "ok": true
+ }
+]
