@@ -54,16 +54,21 @@ export type Attachment = {
 	soundRange: number?,
 	speed: number?,
 	hideFlash: boolean?,
+	laser: boolean?, -- tactical: projects a laser
+	light: boolean?, -- tactical: has a flashlight
 }
 
 export type Mag = { capacity: number, ammo: string }
-export type Armor = { reduction: number, area: string } -- area: Head | Body
+-- reduction = share of bullet damage stopped, melee = share of melee and
+-- zombie damage stopped. area: Head | Body | Limb.
+export type Armor = { reduction: number, melee: number, area: string }
 
 local OPTICS_ALL = { "CombatOptic", "Holographic", "ACOG", "ACOGHybrid", "PSO1", "BlueSteel" }
 local OPTICS_CQB = { "CombatOptic", "Holographic" }
 local OPTICS_LONG = { "ACOG", "ACOGHybrid", "PSO1", "BlueSteel" }
 local GRIPS = { "VerticalGrip", "HorizontalGrip", "MobilityGrip" }
 local MUZZLES = { "Suppressor", "SpecializedSuppressor" }
+local TACTICAL = { "Laser", "TacticalLight", "LaserLight" }
 
 local Guns: { [string]: Gun } = {
 	Pistol = {
@@ -71,28 +76,28 @@ local Guns: { [string]: Gun } = {
 		rpm = 420, modes = { "Semi" }, pellets = 1, mag = "PistolMag", ammo = "Ammo9mm",
 		reload = 1.6, draw = 0.35, ads = 0.16, recoilV = 1.6, recoilH = 0.7,
 		spreadHip = 2.0, spreadAds = 0.25, speed = 1000, range = 400, falloffStart = 80, falloffMin = 0.5,
-		slots = { Optic = { "CombatOptic" }, Muzzle = MUZZLES }, soundRange = 300,
+		slots = { Optic = { "CombatOptic" }, Muzzle = MUZZLES, Tactical = TACTICAL }, soundRange = 300,
 	},
 	Shotgun = {
 		kind = "Gun", slot = "Primary", damage = 12, headMult = 1.5, limbMult = 0.8,
 		rpm = 75, modes = { "Pump" }, pellets = 8, mag = nil, ammo = "Shells12g", internal = 6,
 		reload = 0.5, draw = 0.6, ads = 0.22, recoilV = 5, recoilH = 1.5,
 		spreadHip = 4.5, spreadAds = 3.2, speed = 750, range = 160, falloffStart = 25, falloffMin = 0.25,
-		slots = { Optic = OPTICS_CQB, Grip = GRIPS, Muzzle = MUZZLES }, soundRange = 450,
+		slots = { Optic = OPTICS_CQB, Grip = GRIPS, Muzzle = MUZZLES, Tactical = TACTICAL }, soundRange = 450,
 	},
 	AKRifle = {
 		kind = "Gun", slot = "Primary", damage = 30, headMult = 2, limbMult = 0.75,
 		rpm = 600, modes = { "Auto", "Semi" }, pellets = 1, mag = "AKMag", ammo = "Ammo762",
 		reload = 2.3, draw = 0.65, ads = 0.24, recoilV = 1.5, recoilH = 0.8,
 		spreadHip = 3.0, spreadAds = 0.22, speed = 1700, range = 1000, falloffStart = 200, falloffMin = 0.6,
-		slots = { Optic = OPTICS_ALL, Grip = GRIPS, Muzzle = MUZZLES }, soundRange = 600,
+		slots = { Optic = OPTICS_ALL, Grip = GRIPS, Muzzle = MUZZLES, Tactical = TACTICAL }, soundRange = 600,
 	},
 	MarksmanRifle = {
 		kind = "Gun", slot = "Primary", damage = 48, headMult = 2.2, limbMult = 0.8,
 		rpm = 260, modes = { "Semi" }, pellets = 1, mag = "DMRMag", ammo = "Ammo308",
 		reload = 2.5, draw = 0.75, ads = 0.28, recoilV = 3, recoilH = 0.8,
 		spreadHip = 3.5, spreadAds = 0.08, speed = 2300, range = 1600, falloffStart = 350, falloffMin = 0.7,
-		slots = { Optic = OPTICS_ALL, Grip = GRIPS, Muzzle = MUZZLES }, soundRange = 800,
+		slots = { Optic = OPTICS_ALL, Grip = GRIPS, Muzzle = MUZZLES, Tactical = TACTICAL }, soundRange = 800,
 	},
 	BoltRifle = {
 		kind = "Gun", slot = "Primary", damage = 85, headMult = 2.5, limbMult = 0.85,
@@ -123,6 +128,10 @@ local Attachments: { [string]: Attachment } = {
 	-- Muzzles
 	Suppressor = { slot = "Muzzle", soundRange = 0.35, recoilV = 0.92, speed = 0.95, hideFlash = true },
 	SpecializedSuppressor = { slot = "Muzzle", soundRange = 0.18, recoilV = 0.82, recoilH = 0.85, hideFlash = true },
+	-- Tactical (rail): lasers tighten hipfire; lights light the way. L toggles.
+	Laser = { slot = "Tactical", spreadHip = 0.7, laser = true },
+	TacticalLight = { slot = "Tactical", light = true },
+	LaserLight = { slot = "Tactical", spreadHip = 0.7, laser = true, light = true },
 }
 
 local Mags: { [string]: Mag } = {
@@ -133,9 +142,22 @@ local Mags: { [string]: Mag } = {
 }
 
 local Armor: { [string]: Armor } = {
-	MilitaryHelmet = { reduction = 0.35, area = "Head" },
-	BallisticHelmet = { reduction = 0.5, area = "Head" },
-	PlateCarrier = { reduction = 0.4, area = "Body" },
+	-- Helmets
+	RiotHelmet = { reduction = 0.15, melee = 0.6, area = "Head" },
+	TacticalHelmet = { reduction = 0.25, melee = 0.3, area = "Head" },
+	MilitaryHelmet = { reduction = 0.35, melee = 0.35, area = "Head" },
+	SpecOpsHelmet = { reduction = 0.5, melee = 0.45, area = "Head" },
+	AssaultHelmet = { reduction = 0.6, melee = 0.6, area = "Head" },
+	-- Vests
+	TacticalVest = { reduction = 0.06, melee = 0.1, area = "Body" },
+	AssaultVest = { reduction = 0.08, melee = 0.1, area = "Body" },
+	StabVest = { reduction = 0.12, melee = 0.6, area = "Body" },
+	CivilianVest = { reduction = 0.25, melee = 0.3, area = "Body" },
+	MilitaryVest = { reduction = 0.4, melee = 0.4, area = "Body" },
+	SpecOpsVest = { reduction = 0.48, melee = 0.45, area = "Body" },
+	-- Militia kevlar clothing
+	KevlarCoat = { reduction = 0.18, melee = 0.3, area = "Body" },
+	KevlarPants = { reduction = 0.2, melee = 0.3, area = "Limb" },
 }
 
 local WeaponDefs = {
@@ -144,7 +166,7 @@ local WeaponDefs = {
 	Attachments = Attachments,
 	Mags = Mags,
 	Armor = Armor,
-	AttachSlots = { "Optic", "Grip", "Muzzle" },
+	AttachSlots = { "Optic", "Grip", "Muzzle", "Tactical" },
 }
 
 function WeaponDefs.weapon(id: string): (Gun | Melee)?

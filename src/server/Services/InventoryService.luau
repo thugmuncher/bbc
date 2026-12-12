@@ -30,8 +30,11 @@ local InventoryService = {}
 -- (e.g. using a splint with no broken leg).
 InventoryService.applyUse = nil :: ((player: Player, effect: ItemDefs.UseEffect) -> (boolean, string?))?
 
--- Set by WeaponService: called after every inventory change.
-InventoryService.onChanged = nil :: ((player: Player) -> ())?
+-- Called after every inventory change (WeaponService, GearService listen).
+local changedListeners: { (player: Player) -> () } = {}
+function InventoryService.onChanged(fn: (player: Player) -> ())
+	table.insert(changedListeners, fn)
+end
 
 local AUTO_ORDER = { "Pockets", "Shirt", "Pants", "Vest", "Backpack" }
 
@@ -132,8 +135,8 @@ function InventoryService.sendState(player: Player)
 	end
 	Remotes.InventorySync:FireClient(player, { kind = "State", equipment = equipment, pockets = pockets })
 	updateGearAttributes(player, data)
-	if InventoryService.onChanged then
-		InventoryService.onChanged(player)
+	for _, fn in changedListeners do
+		fn(player)
 	end
 end
 
@@ -281,6 +284,23 @@ end
 local actions = {}
 
 -- Sync {}: client asks for a fresh copy of its inventory (e.g. on load).
+-- Mounts night vision (or another mountable) onto a helmet. Returns true if
+-- it was mounted; the caller removes `item` from where it was.
+local function mountInto(target: Item, item: Item): boolean
+	local def = ItemDefs.get(target.id)
+	if not def or not def.mounts or not table.find(def.mounts, item.id) then
+		return false
+	end
+	local att: { [string]: Item } = target.attachments or {}
+	if att.NVG then
+		return false
+	end
+	att.NVG = item
+	item.x, item.y, item.rot = 0, 0, false
+	target.attachments = att
+	return true
+end
+
 function actions.Sync(_player: Player, _data: Data, _req: any): (boolean, string?)
 	return true
 end
@@ -303,10 +323,23 @@ function actions.Move(player: Player, data: Data, req: any): (boolean, string?)
 		return false, "Can't put that inside itself"
 	end
 
+	-- Night vision dropped onto a helmet (worn or in a grid) mounts on it.
+	if to:sub(1, 6) == "Equip:" then
+		local worn = data.equipment[to:sub(7)]
+		if worn and worn.uid ~= item.uid and mountInto(worn, item) then
+			removeFrom(data, item, where, list)
+			return true
+		end
+	end
+
 	-- Dropping a stack onto the same item merges them.
 	local targetList = getContainer(data, to)
 	if targetList and typeof(req.x) == "number" and typeof(req.y) == "number" then
 		local under = InventoryGrid.itemAt(targetList, req.x, req.y, sizeOf)
+		if under and under.uid ~= item.uid and mountInto(under, item) then
+			removeFrom(data, item, where, list)
+			return true
+		end
 		if under and under.uid ~= item.uid and loadInto(under, item) > 0 then
 			if item.amount <= 0 then
 				removeFrom(data, item, where, list)
@@ -405,6 +438,69 @@ function actions.Unload(player: Player, data: Data, req: any): (boolean, string?
 			GroundItems.spawn(ammo, pos, Config.Loot.DroppedItemLifetime)
 		end
 	end
+	return true
+end
+
+-- Unmount { uid }: takes the night vision off a helmet.
+function actions.Unmount(player: Player, data: Data, req: any): (boolean, string?)
+	local item = findItem(data, req.uid)
+	local nvg = item and item.attachments and item.attachments.NVG
+	if not item or not nvg then
+		return false, nil
+	end
+	(item.attachments :: any).NVG = nil
+	if player.Character then
+		player.Character:SetAttribute("NVG", false)
+	end
+	InventoryService.giveOrDrop(player, data, nvg)
+	return true
+end
+
+local function hasItem(data: Data, id: string): boolean
+	for _, worn in data.equipment do
+		if worn.id == id then
+			return true
+		end
+	end
+	for _, containerId in AUTO_ORDER do
+		local list = getContainer(data, containerId)
+		if list then
+			for _, it in list do
+				if it.id == id then
+					return true
+				end
+			end
+		end
+	end
+	return false
+end
+
+-- ToggleNVG: flip the helmet's night vision down / up.
+function actions.ToggleNVG(player: Player, data: Data, _req: any): (boolean, string?)
+	local hat = data.equipment.Hat
+	local character = player.Character
+	if not character then
+		return false, nil
+	end
+	if not hat or not hat.attachments or not hat.attachments.NVG then
+		character:SetAttribute("NVG", false)
+		return false, "No night vision on your helmet"
+	end
+	character:SetAttribute("NVG", not character:GetAttribute("NVG"))
+	return true
+end
+
+-- ToggleLight: clip-on flashlight on / off.
+function actions.ToggleLight(player: Player, data: Data, _req: any): (boolean, string?)
+	local character = player.Character
+	if not character then
+		return false, nil
+	end
+	if not hasItem(data, "Flashlight") then
+		character:SetAttribute("Light", false)
+		return false, "You don't have a flashlight"
+	end
+	character:SetAttribute("Light", not character:GetAttribute("Light"))
 	return true
 end
 
@@ -580,6 +676,9 @@ local function handle(player: Player, req: any)
 	local ok, reason = fn(player, data, req)
 	if not ok and reason then
 		notify(player, reason)
+	end
+	if req.type == "ToggleNVG" or req.type == "ToggleLight" then
+		return -- nothing in the inventory changed
 	end
 	if req.type ~= "Use" or not ok then
 		InventoryService.sendState(player) -- also re-syncs the client after a refused move

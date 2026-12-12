@@ -11,6 +11,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.Config)
 local InventoryGrid = require(Shared.InventoryGrid)
+local ItemDefs = require(Shared.ItemDefs)
+local Skins = require(Shared.Skins)
 
 type Item = InventoryGrid.Item
 
@@ -81,8 +83,18 @@ function PlayerData.lootItem(id: string, amount: number?): Item
 		end
 	elseif WeaponDefs.Mags[id] then
 		item.rounds = math.random(0, math.ceil(WeaponDefs.Mags[id].capacity / 2))
-	elseif WeaponDefs.Armor[id] then
+	end
+	if WeaponDefs.Armor[id] then
 		item.durability = 100
+	end
+	local def = ItemDefs.get(id)
+	if def and def.skins then
+		-- camos depend on the map: desert camo / tan in the desert, snow camo
+		-- on the island, black on both
+		item.skin = Skins.roll(def.skins, workspace:GetAttribute("Map") :: string?)
+	end
+	if def and def.grid then
+		item.contents = {}
 	end
 	return item
 end
@@ -92,6 +104,7 @@ end
 function PlayerData.freshCharacter(previous: Data?): Data
 	local shirt = PlayerData.newItem("TShirt")
 	shirt.contents = {}
+	shirt.skin = Skins.roll(Skins.CivilianColors, nil)
 	local pants = PlayerData.newItem("Jeans")
 	pants.contents = {}
 	local rag = PlayerData.newItem("Rag", 2)
@@ -167,12 +180,54 @@ function PlayerData.load(player: Player): Data?
 			data.positions = data.positions or {}
 			data.pockets = data.pockets or {}
 			data.equipment = data.equipment or {}
+			PlayerData.migrate(data)
 			loaded[userId] = data
 			return data
 		end
 		task.wait(6) -- wait for the other server's logout body to resolve
 	end
 	return nil
+end
+
+-- Old saves: renames items that changed id and drops items that no longer
+-- exist, so a removed item can never break someone's inventory.
+local function migrateItem(item: Item): boolean
+	item.id = ItemDefs.Renamed[item.id] or item.id
+	if not ItemDefs.get(item.id) then
+		return false
+	end
+	if item.contents then
+		local keep = {}
+		for _, sub in item.contents do
+			if migrateItem(sub) then
+				table.insert(keep, sub)
+			end
+		end
+		item.contents = keep
+	end
+	if item.attachments then
+		for slot, a in item.attachments do
+			if not migrateItem(a) then
+				item.attachments[slot] = nil
+			end
+		end
+	end
+	return true
+end
+
+function PlayerData.migrate(data: Data)
+	for slot, worn in data.equipment do
+		if not migrateItem(worn) then
+			data.equipment[slot] = nil
+		end
+	end
+	local keep = {}
+	for _, it in data.pockets do
+		if migrateItem(it) then
+			table.insert(keep, it)
+		end
+	end
+	data.pockets = keep
 end
 
 -- Takes over a data table that is already in memory (rejoin within 30s).

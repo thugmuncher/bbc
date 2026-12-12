@@ -126,6 +126,22 @@ Config.WeaponSounds = {
 	BoltRifle = "",
 }
 
+-- Camo pattern images. Upload each PNG from assets/camo/ (Creator Hub >
+-- Decals or Images) and paste its id here, e.g. DesertCamo = "1234567".
+-- Empty = the item shows the pattern's base colour instead.
+Config.CamoTextures = {
+	DesertCamo = "",
+	SnowCamo = "",
+	SnowWoodland = "",
+	JetBlackWhite = "",
+	OakGreen = "",
+	OakBrown = "",
+	Flora = "",
+	Berezka = "",
+	TTsKO = "",
+	Partizan = "",
+}
+
 Config.CombatLog = {
 	BodyLingerSeconds = 30,
 }

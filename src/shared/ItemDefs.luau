@@ -39,8 +39,13 @@ export type ItemDef = {
 	warmth: number?,
 	waterproof: number?,
 	gasMask: boolean?,
+	skins: { string }?, -- camos / colours it can come in (Skins.luau)
+	stealth: number?, -- 0..1: zombies spot you this much later
+	mounts: { string }?, -- item ids that can be mounted on it (helmet NVG)
 	use: UseEffect?,
 }
+
+local Skins = require(script.Parent.Skins)
 
 local ItemDefs: { [string]: ItemDef } = {}
 
@@ -101,28 +106,85 @@ add({ id = "Vaccine", name = "Vaccine", desc = "Full immunity, cures infection."
 	use = { duration = 3, anim = "Pills", immunity = 100, cureInfection = true } })
 
 ---------------------------------------------------------------------------
--- Clothing & gear (grid = storage it adds)
+-- Clothing & gear (grid = storage it adds; skins = camos / colours it can
+-- roll, see Skins.luau; armor stats are in WeaponDefs.Armor)
 ---------------------------------------------------------------------------
+local MAP_CAMOS = Skins.MapCamos
+local MIL_COLORS = Skins.MilitaryColors
+local PATROL = Skins.PatrolCamos
+local CIV = Skins.CivilianColors
+local BAGS = Skins.BagColors
+
+-- Head: hats and helmets
 add({ id = "Shemagh", name = "Shemagh", desc = "Head wrap. A little warmth.", category = "Clothing",
 	size = { w = 1, h = 1 }, slot = "Hat", warmth = 5, color = Color3.fromRGB(200, 180, 140) })
 add({ id = "Beanie", name = "Wool Beanie", desc = "Keeps your head warm.", category = "Clothing",
 	size = { w = 1, h = 1 }, slot = "Hat", warmth = 12, color = Color3.fromRGB(60, 60, 70) })
+add({ id = "RiotHelmet", name = "Riot Helmet", desc = "Police helmet with a visor. Great against melee and bites, weak against bullets.",
+	category = "Armor", size = { w = 2, h = 2 }, slot = "Hat", warmth = 3, color = Color3.fromRGB(30, 30, 34),
+	skins = { "Black", "Navy" } })
+add({ id = "TacticalHelmet", name = "Tactical Helmet", desc = "Light bump helmet. Some protection.",
+	category = "Armor", size = { w = 2, h = 2 }, slot = "Hat", warmth = 3, color = Color3.fromRGB(40, 40, 42),
+	skins = { "Black", "Tan", "Olive", "Sage", "DesertCamo", "SnowCamo", "SnowWoodland" } })
+add({ id = "MilitaryHelmet", name = "Military Helmet", desc = "Standard combat helmet.",
+	category = "Armor", size = { w = 2, h = 2 }, slot = "Hat", warmth = 4, color = Color3.fromRGB(80, 85, 60),
+	skins = MIL_COLORS })
+add({ id = "AssaultHelmet", name = "Assault Helmet", desc = "Heavy helmet with an armored visor. Very tough.",
+	category = "Armor", size = { w = 2, h = 3 }, slot = "Hat", warmth = 5, color = Color3.fromRGB(70, 76, 52),
+	skins = { "Olive", "Black", "Tan", "SnowCamo", "SnowWoodland" } })
+add({ id = "SpecOpsHelmet", name = "Spec Ops Helmet", desc = "Top-tier helmet with a night vision mount. Drag night vision onto it.",
+	category = "Armor", size = { w = 2, h = 2 }, slot = "Hat", warmth = 4, color = Color3.fromRGB(34, 36, 36),
+	skins = { "Black", "Tan", "Olive", "DesertCamo", "SnowCamo", "SnowWoodland" }, mounts = { "NightVision" } })
+
+-- Face
 add({ id = "GasMask", name = "Gas Mask", desc = "Protects you in toxic zones.", category = "Clothing",
 	size = { w = 2, h = 2 }, slot = "Mask", gasMask = true, color = Color3.fromRGB(50, 55, 50) })
+add({ id = "Bandana", name = "Bandana", desc = "Covers your face.", category = "Clothing",
+	size = { w = 1, h = 1 }, slot = "Mask", warmth = 2, color = Color3.fromRGB(150, 34, 34),
+	skins = { "Red", "Black", "Navy", "Olive" } })
+add({ id = "SkiMask", name = "Ski Mask", desc = "Warm, and nobody knows who you are.", category = "Clothing",
+	size = { w = 1, h = 1 }, slot = "Mask", warmth = 8, stealth = 0.05, color = Color3.fromRGB(24, 24, 26) })
 
-add({ id = "TShirt", name = "T-Shirt", desc = "Small pockets.", category = "Clothing",
-	size = { w = 2, h = 2 }, slot = "Shirt", grid = { w = 2, h = 2 }, warmth = 3,
-	color = Color3.fromRGB(170, 170, 160) })
-add({ id = "DesertShirt", name = "Desert Combat Shirt", desc = "Roomy chest pockets.", category = "Clothing",
-	size = { w = 2, h = 2 }, slot = "Shirt", grid = { w = 3, h = 2 }, warmth = 6,
-	color = Color3.fromRGB(190, 165, 120) })
-add({ id = "WinterCoat", name = "Winter Parka", desc = "Very warm, mostly waterproof.", category = "Clothing",
+-- Tops: civilian
+add({ id = "TShirt", name = "Shirt", desc = "Small pockets.", category = "Clothing",
+	size = { w = 2, h = 2 }, slot = "Shirt", grid = { w = 2, h = 2 }, warmth = 4,
+	color = Color3.fromRGB(170, 170, 160), skins = CIV })
+add({ id = "Hoodie", name = "Hoodie", desc = "Comfy, a bit warm.", category = "Clothing",
+	size = { w = 2, h = 2 }, slot = "Shirt", grid = { w = 3, h = 2 }, warmth = 15,
+	color = Color3.fromRGB(90, 90, 96), skins = CIV })
+add({ id = "Jacket", name = "Jacket", desc = "Warm and a little water resistant.", category = "Clothing",
+	size = { w = 2, h = 3 }, slot = "Shirt", grid = { w = 3, h = 2 }, warmth = 22, waterproof = 0.35,
+	color = Color3.fromRGB(80, 70, 60), skins = CIV })
+add({ id = "Parka", name = "Parka", desc = "Very warm, mostly waterproof.", category = "Clothing",
 	size = { w = 3, h = 3 }, slot = "Shirt", grid = { w = 3, h = 3 }, warmth = 45, waterproof = 0.7,
-	color = Color3.fromRGB(70, 80, 95) })
+	color = Color3.fromRGB(70, 80, 95), skins = CIV })
 add({ id = "Raincoat", name = "Raincoat", desc = "Keeps you dry.", category = "Clothing",
 	size = { w = 2, h = 3 }, slot = "Shirt", grid = { w = 2, h = 2 }, warmth = 10, waterproof = 0.95,
 	color = Color3.fromRGB(220, 190, 40) })
 
+-- Tops: militia
+add({ id = "ThiefTop", name = "Thief Top", desc = "Dark, quiet clothing. Harder to spot.", category = "Clothing",
+	size = { w = 2, h = 2 }, slot = "Shirt", grid = { w = 3, h = 2 }, warmth = 8, stealth = 0.1,
+	color = Color3.fromRGB(22, 22, 24) })
+add({ id = "KevlarCoat", name = "Kevlar Coat", desc = "Long black coat with kevlar lining.", category = "Armor",
+	size = { w = 3, h = 3 }, slot = "Shirt", grid = { w = 3, h = 3 }, warmth = 25, waterproof = 0.3,
+	color = Color3.fromRGB(20, 20, 22) })
+
+-- Tops: military
+add({ id = "TacticalShirt", name = "Tactical Shirt", desc = "Long-sleeve combat shirt.", category = "Clothing",
+	size = { w = 2, h = 2 }, slot = "Shirt", grid = { w = 3, h = 2 }, warmth = 10,
+	color = Color3.fromRGB(110, 110, 80), skins = MIL_COLORS })
+add({ id = "MilitaryShirt", name = "Military Shirt", desc = "Uniform shirt with chest pockets.", category = "Clothing",
+	size = { w = 2, h = 2 }, slot = "Shirt", grid = { w = 3, h = 2 }, warmth = 8,
+	color = Color3.fromRGB(190, 165, 120), skins = MAP_CAMOS })
+add({ id = "AssaultJacket", name = "Assault Jacket", desc = "Rugged jacket, lots of pockets.", category = "Clothing",
+	size = { w = 3, h = 3 }, slot = "Shirt", grid = { w = 4, h = 3 }, warmth = 18, waterproof = 0.2,
+	color = Color3.fromRGB(100, 104, 74), skins = MIL_COLORS })
+add({ id = "PatrolJacket", name = "Patrol Jacket", desc = "Warm field jacket in Russian-style camo.", category = "Clothing",
+	size = { w = 3, h = 3 }, slot = "Shirt", grid = { w = 4, h = 2 }, warmth = 24, waterproof = 0.3,
+	color = Color3.fromRGB(150, 154, 106), skins = PATROL })
+
+-- Bottoms
 add({ id = "Jeans", name = "Jeans", desc = "Basic pockets.", category = "Clothing",
 	size = { w = 2, h = 2 }, slot = "Pants", grid = { w = 2, h = 2 }, warmth = 6,
 	color = Color3.fromRGB(60, 80, 120) })
@@ -132,23 +194,61 @@ add({ id = "CargoPants", name = "Cargo Pants", desc = "Lots of pockets.", catego
 add({ id = "SnowPants", name = "Insulated Snow Pants", desc = "Warm and water resistant.", category = "Clothing",
 	size = { w = 2, h = 3 }, slot = "Pants", grid = { w = 3, h = 2 }, warmth = 30, waterproof = 0.5,
 	color = Color3.fromRGB(230, 230, 235) })
+add({ id = "ThiefPants", name = "Thief Pants", desc = "Dark, quiet clothing. Harder to spot.", category = "Clothing",
+	size = { w = 2, h = 2 }, slot = "Pants", grid = { w = 2, h = 2 }, warmth = 6, stealth = 0.1,
+	color = Color3.fromRGB(22, 22, 24) })
+add({ id = "KevlarPants", name = "Kevlar Pants", desc = "Black pants with kevlar panels.", category = "Armor",
+	size = { w = 2, h = 2 }, slot = "Pants", grid = { w = 2, h = 2 }, warmth = 10,
+	color = Color3.fromRGB(20, 20, 22) })
+add({ id = "MilitaryPants", name = "Military Pants", desc = "Uniform pants with cargo pockets.", category = "Clothing",
+	size = { w = 2, h = 2 }, slot = "Pants", grid = { w = 4, h = 2 }, warmth = 10,
+	color = Color3.fromRGB(190, 165, 120), skins = MAP_CAMOS })
+add({ id = "PatrolPants", name = "Patrol Pants", desc = "Warm field pants in Russian-style camo.", category = "Clothing",
+	size = { w = 2, h = 3 }, slot = "Pants", grid = { w = 4, h = 2 }, warmth = 14, waterproof = 0.2,
+	color = Color3.fromRGB(150, 154, 106), skins = PATROL })
 
-add({ id = "ChestRig", name = "Chest Rig", desc = "Quick-access pouches.", category = "Clothing",
-	size = { w = 2, h = 2 }, slot = "Vest", grid = { w = 4, h = 2 }, warmth = 2,
-	color = Color3.fromRGB(100, 95, 70) })
-add({ id = "PlateCarrier", name = "Plate Carrier", desc = "Armored vest: cuts body damage by 40%.", category = "Clothing",
-	size = { w = 3, h = 3 }, slot = "Vest", grid = { w = 4, h = 3 }, warmth = 4,
-	color = Color3.fromRGB(80, 75, 60) })
+-- Vests. Tactical / assault = storage, barely any protection.
+add({ id = "TacticalVest", name = "Tactical Vest", desc = "Lots of pouches, almost no protection.", category = "Armor",
+	size = { w = 3, h = 2 }, slot = "Vest", grid = { w = 5, h = 2 }, warmth = 2, color = Color3.fromRGB(92, 98, 60),
+	skins = { "Olive", "Sage", "DesertCamo", "Tan", "SnowCamo", "SnowWoodland", "Black", "JetBlackWhite" } })
+add({ id = "AssaultVest", name = "Assault Vest", desc = "Big storage vest, almost no protection.", category = "Armor",
+	size = { w = 3, h = 3 }, slot = "Vest", grid = { w = 6, h = 3 }, warmth = 3, color = Color3.fromRGB(100, 96, 70),
+	skins = MIL_COLORS })
+add({ id = "StabVest", name = "Stab Vest", desc = "Stops knives and bites well. Not bullets.", category = "Armor",
+	size = { w = 2, h = 2 }, slot = "Vest", grid = { w = 2, h = 1 }, warmth = 3, color = Color3.fromRGB(30, 40, 70),
+	skins = { "Navy", "Black" } })
+add({ id = "CivilianVest", name = "Civilian Vest", desc = "Soft body armor. Light protection.", category = "Armor",
+	size = { w = 2, h = 2 }, slot = "Vest", grid = { w = 2, h = 2 }, warmth = 3, color = Color3.fromRGB(110, 112, 116),
+	skins = { "Gray", "Black", "Khaki" } })
+add({ id = "MilitaryVest", name = "Military Vest", desc = "Armored plate vest.", category = "Armor",
+	size = { w = 3, h = 3 }, slot = "Vest", grid = { w = 4, h = 3 }, warmth = 4, color = Color3.fromRGB(80, 75, 60),
+	skins = MAP_CAMOS })
+add({ id = "SpecOpsVest", name = "Spec Ops Vest", desc = "Rare. Better plates than the military vest.", category = "Armor",
+	size = { w = 3, h = 3 }, slot = "Vest", grid = { w = 4, h = 3 }, warmth = 4, color = Color3.fromRGB(34, 36, 36),
+	skins = { "Black", "DesertCamo", "Tan", "SnowCamo", "SnowWoodland", "Olive" } })
 
-add({ id = "Satchel", name = "Satchel", desc = "Small shoulder bag.", category = "Clothing",
-	size = { w = 2, h = 2 }, slot = "Backpack", grid = { w = 4, h = 3 },
-	color = Color3.fromRGB(120, 85, 55) })
-add({ id = "Daypack", name = "Daypack", desc = "A decent backpack.", category = "Clothing",
-	size = { w = 3, h = 3 }, slot = "Backpack", grid = { w = 5, h = 4 },
-	color = Color3.fromRGB(70, 90, 70) })
-add({ id = "MilitaryPack", name = "Military Rucksack", desc = "Huge storage.", category = "Clothing",
-	size = { w = 4, h = 4 }, slot = "Backpack", grid = { w = 8, h = 5 }, warmth = 3,
-	color = Color3.fromRGB(85, 90, 60) })
+-- Backpacks: civilian
+add({ id = "SchoolBag", name = "School Bag", desc = "Small backpack.", category = "Clothing",
+	size = { w = 2, h = 2 }, slot = "Backpack", grid = { w = 4, h = 3 }, color = Color3.fromRGB(40, 40, 44), skins = BAGS })
+add({ id = "DuffleBag", name = "Duffle Bag", desc = "Wide shoulder bag.", category = "Clothing",
+	size = { w = 3, h = 2 }, slot = "Backpack", grid = { w = 6, h = 3 }, color = Color3.fromRGB(40, 40, 44), skins = BAGS })
+add({ id = "HikingBag", name = "Hiking Bag", desc = "A decent backpack.", category = "Clothing",
+	size = { w = 3, h = 3 }, slot = "Backpack", grid = { w = 6, h = 4 }, color = Color3.fromRGB(40, 40, 44), skins = BAGS })
+-- Backpacks: military
+add({ id = "AssaultBag", name = "Assault Bag", desc = "Compact military pack.", category = "Clothing",
+	size = { w = 3, h = 3 }, slot = "Backpack", grid = { w = 5, h = 4 }, color = Color3.fromRGB(92, 98, 60), skins = MIL_COLORS })
+add({ id = "ALICEPack", name = "ALICE Pack", desc = "Large military pack. Second biggest.", category = "Clothing",
+	size = { w = 4, h = 3 }, slot = "Backpack", grid = { w = 7, h = 5 }, warmth = 2, color = Color3.fromRGB(92, 98, 60),
+	skins = MIL_COLORS })
+add({ id = "Rucksack", name = "Military Rucksack", desc = "Huge. The biggest bag there is.", category = "Clothing",
+	size = { w = 4, h = 4 }, slot = "Backpack", grid = { w = 8, h = 6 }, warmth = 3, color = Color3.fromRGB(85, 90, 60),
+	skins = { "Olive", "Black", "Khaki" } })
+
+-- Gear
+add({ id = "NightVision", name = "Night Vision", desc = "Drag onto a Spec Ops helmet. Press N to flip it down.", category = "Gear",
+	size = { w = 2, h = 1 }, color = Color3.fromRGB(30, 34, 30) })
+add({ id = "Flashlight", name = "Flashlight", desc = "Clip-on light. Press L to switch it on while you carry it.", category = "Gear",
+	size = { w = 1, h = 1 }, color = Color3.fromRGB(50, 50, 54) })
 
 ---------------------------------------------------------------------------
 -- Weapons (stats in WeaponDefs). Guns keep their attachments and magazine.
@@ -211,12 +311,16 @@ add({ id = "Suppressor", name = "Suppressor", desc = "Quieter shots, hides the f
 	size = { w = 2, h = 1 }, color = Color3.fromRGB(30, 30, 32) })
 add({ id = "SpecializedSuppressor", name = "Specialized Suppressor", desc = "Rare. Much quieter, less recoil.", category = "Attachment",
 	size = { w = 3, h = 1 }, color = Color3.fromRGB(25, 28, 35) })
+add({ id = "Laser", name = "Laser Sight", desc = "Projects a red laser. Tighter hipfire. Press L to switch on.", category = "Attachment",
+	size = { w = 1, h = 1 }, color = Color3.fromRGB(60, 30, 30) })
+add({ id = "TacticalLight", name = "Weapon Light", desc = "Gun-mounted flashlight. Press L to switch on.", category = "Attachment",
+	size = { w = 1, h = 1 }, color = Color3.fromRGB(45, 45, 50) })
+add({ id = "LaserLight", name = "Laser-Light Combo", desc = "Rare. Light and laser in one. Press L to cycle.", category = "Attachment",
+	size = { w = 2, h = 1 }, color = Color3.fromRGB(40, 44, 40) })
 
--- Helmets (armor)
-add({ id = "MilitaryHelmet", name = "Military Helmet", desc = "Cuts headshot damage by 35%.", category = "Clothing",
-	size = { w = 2, h = 2 }, slot = "Hat", warmth = 4, color = Color3.fromRGB(80, 85, 60) })
-add({ id = "BallisticHelmet", name = "Ballistic Helmet", desc = "Cuts headshot damage by 50%.", category = "Clothing",
-	size = { w = 2, h = 2 }, slot = "Hat", warmth = 4, color = Color3.fromRGB(50, 55, 50) })
+-- Explosives
+add({ id = "FragGrenade", name = "Frag Grenade", desc = "Press G to throw. Explodes after 3.5s. Loud.", category = "Explosive",
+	size = { w = 1, h = 1 }, stack = 3, color = Color3.fromRGB(70, 80, 50) })
 
 ---------------------------------------------------------------------------
 -- Misc / survival
@@ -239,6 +343,38 @@ end
 
 function M.isGridSlot(slot: string): boolean
 	return table.find(GridSlots, slot) ~= nil
+end
+
+-- Old item ids from earlier versions -> what they became. Applied on load.
+M.Renamed = {
+	ChestRig = "TacticalVest",
+	PlateCarrier = "MilitaryVest",
+	BallisticHelmet = "SpecOpsHelmet",
+	WinterCoat = "Parka",
+	DesertShirt = "MilitaryShirt",
+	Satchel = "SchoolBag",
+	Daypack = "HikingBag",
+	MilitaryPack = "Rucksack",
+}
+
+type ItemLike = { id: string, skin: string? }
+
+-- "Tactical Vest (Olive Green)"
+function M.displayName(item: ItemLike): string
+	local def = ItemDefs[item.id]
+	local name = def and def.name or item.id
+	local skin = Skins.get(item.skin)
+	return if skin then name .. " (" .. skin.name .. ")" else name
+end
+
+-- Colour to draw the item with (its skin colour if it has one).
+function M.colorOf(item: ItemLike): Color3
+	local skin = Skins.get(item.skin)
+	if skin then
+		return skin.color
+	end
+	local def = ItemDefs[item.id]
+	return def and def.color or Color3.new(0.5, 0.5, 0.5)
 end
 
 return M

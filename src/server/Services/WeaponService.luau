@@ -21,10 +21,16 @@ local Services = script.Parent
 local PlayerData = require(Services.PlayerData)
 local InventoryService = require(Services.InventoryService)
 local SurvivalService = require(Services.SurvivalService)
+local Armor = require(Services.Armor)
 
 type Item = InventoryGrid.Item
 
 local WeaponService = {}
+
+-- Set by ZombieService: a gunshot made noise at `pos` heard up to `range`.
+WeaponService.onNoise = nil :: ((pos: Vector3, range: number, player: Player) -> ())?
+-- Set by ZombieService: a player hit a non-player character (zombie, dummy).
+WeaponService.onHitNpc = nil :: ((model: Model, attacker: Player) -> ())?
 
 type Shot = { t: number, origin: Vector3, dir: Vector3, pellets: number, hitsLeft: number, weaponId: string, gun: WeaponDefs.Gun }
 type State = {
@@ -158,29 +164,6 @@ end
 local HEAD = { Head = true }
 local BODY = { UpperTorso = true, LowerTorso = true, Torso = true, HumanoidRootPart = true }
 
--- Applies armor from the target's gear. Returns damage after armor.
-local function applyArmor(target: Player?, area: string, damage: number): number
-	if not target then
-		return damage
-	end
-	local data = PlayerData.get(target)
-	if not data then
-		return damage
-	end
-	for slot, worn in data.equipment do
-		local armor = WeaponDefs.Armor[worn.id]
-		if armor and armor.area == area and (slot == "Hat" or slot == "Vest") then
-			local dur = worn.durability or 100
-			if dur > 0 then
-				local cut = damage * armor.reduction * (0.4 + 0.6 * dur / 100)
-				worn.durability = math.max(0, dur - damage * 0.6)
-				return damage - cut
-			end
-		end
-	end
-	return damage
-end
-
 local function damageCharacter(attacker: Player, model: Model, partName: string, base: number, headMult: number, limbMult: number, kind: string): (boolean, boolean)
 	local humanoid = model:FindFirstChildOfClass("Humanoid")
 	if not humanoid or humanoid.Health <= 0 then
@@ -192,13 +175,16 @@ local function damageCharacter(attacker: Player, model: Model, partName: string,
 	end
 	local area = if HEAD[partName] then "Head" elseif BODY[partName] then "Body" else "Limb"
 	local dmg = base * (if area == "Head" then headMult elseif area == "Limb" then limbMult else 1)
-	dmg = applyArmor(target, area, dmg)
+	dmg = Armor.apply(target, area, dmg, kind)
 	if target then
 		SurvivalService.damage(target, dmg, kind)
 		local hrp = attacker.Character and attacker.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
 		Remotes.WeaponEvent:FireClient(target, { kind = "Damaged", from = hrp and hrp.Position or nil })
 	else
 		humanoid:TakeDamage(dmg) -- logout bodies, NPCs
+		if WeaponService.onHitNpc then
+			WeaponService.onHitNpc(model, attacker)
+		end
 	end
 	return true, humanoid.Health <= 0
 end
@@ -311,6 +297,9 @@ function actions.Fire(player: Player, req: any)
 		end
 	end
 	Remotes.WeaponEvent:FireClient(player, { kind = "ShotAck", clientId = req.clientId, shotId = id, rounds = roundsIn(item) })
+	if WeaponService.onNoise then
+		WeaponService.onNoise(req.origin, gun.soundRange, player)
+	end
 end
 
 local hitParams = RaycastParams.new()
@@ -599,7 +588,7 @@ function WeaponService.start()
 		budget[player] = nil
 	end)
 	-- When the inventory changes, holster if the held weapon left its slot.
-	InventoryService.onChanged = WeaponService.refresh
+	InventoryService.onChanged(WeaponService.refresh)
 end
 
 -- New character: nothing in hand.

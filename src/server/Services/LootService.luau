@@ -25,7 +25,7 @@ type Spawn = { part: BasePart, uid: string?, refillAt: number? }
 local spawns: { [BasePart]: Spawn } = {}
 
 local function roll(tier: string): (string?, number)
-	local tbl = LootTables[tier]
+	local tbl = LootTables.Tables[tier]
 	if not tbl then
 		warn("[Loot] unknown tier", tier)
 		return nil, 0
@@ -62,8 +62,9 @@ local function fill(s: Spawn)
 		return
 	end
 	local item = PlayerData.lootItem(id, amount)
-	if ItemDefs.get(id) and (ItemDefs.get(id) :: ItemDefs.ItemDef).grid then
-		item.contents = {}
+	local skin = s.part:GetAttribute("Skin") :: string?
+	if fixed and skin then
+		item.skin = skin -- test armory: show a specific camo
 	end
 	GroundItems.spawn(item, s.part.Position, nil) -- loot spawns never expire
 	s.uid = item.uid
@@ -92,6 +93,21 @@ local function register(inst: Instance)
 	local s: Spawn = { part = inst, uid = nil, refillAt = nil }
 	spawns[inst] = s
 	fill(s)
+end
+
+-- Rolls `rolls` times on a tier and drops what comes up around `position`
+-- (zombie and mega zombie drops, airdrops). Dropped loot despawns normally.
+function LootService.dropTier(tier: string, rolls: number, chance: number, position: Vector3)
+	for i = 1, rolls do
+		if math.random() <= chance then
+			local id, amount = roll(tier)
+			if id then
+				local a = (i / rolls) * math.pi * 2
+				local offset = Vector3.new(math.cos(a), 0, math.sin(a)) * (if rolls > 1 then 2 else 0)
+				GroundItems.spawn(PlayerData.lootItem(id, amount), position + offset, Config.Loot.DroppedItemLifetime)
+			end
+		end
+	end
 end
 
 function LootService.start()

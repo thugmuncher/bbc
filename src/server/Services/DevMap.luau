@@ -116,22 +116,44 @@ function DevMap.buildIfEmpty(mapName: string)
 		{ "CombatOptic", 1 }, { "Holographic", 1 }, { "ACOG", 1 }, { "ACOGHybrid", 1 }, { "PSO1", 1 }, { "BlueSteel", 1 },
 		{ "VerticalGrip", 1 }, { "HorizontalGrip", 1 }, { "MobilityGrip", 1 },
 		{ "Suppressor", 1 }, { "SpecializedSuppressor", 1 },
-		{ "MilitaryHelmet", 1 }, { "BallisticHelmet", 1 }, { "PlateCarrier", 1 }, { "MilitaryPack", 1 },
+		{ "Laser", 1 }, { "TacticalLight", 1 }, { "LaserLight", 1 },
+		{ "FragGrenade", 3 }, { "Flashlight", 1 }, { "NightVision", 1 },
 		{ "Bandage", 3 }, { "Rag", 3 }, { "Medkit", 1 },
 	}
-	for i, entry in armory do
-		local col = (i - 1) % 12
-		local row = math.floor((i - 1) / 12)
-		local p = part({
-			Name = "Armory_" .. entry[1],
-			Size = Vector3.new(1, 1, 1),
-			Position = Vector3.new(-18 + col * 3.3, 3.6, 60 + row * 2),
-		})
-		p:SetAttribute("Tier", "Military")
-		p:SetAttribute("Item", entry[1])
-		p:SetAttribute("Amount", entry[2])
-		CollectionService:AddTag(p, "LootSpawn")
+	local function rack(list: { { any } }, origin: Vector3, tableName: string)
+		local rows = math.ceil(#list / 12)
+		part({ Name = tableName, Size = Vector3.new(40, 3, 2 + rows * 2), Position = origin + Vector3.new(0, 1.5, rows - 1),
+			Color = Color3.fromRGB(80, 70, 55), Material = Enum.Material.WoodPlanks })
+		for i, entry in list do
+			local col = (i - 1) % 12
+			local row = math.floor((i - 1) / 12)
+			local p = part({
+				Name = tableName .. "_" .. entry[1],
+				Size = Vector3.new(1, 1, 1),
+				Position = origin + Vector3.new(-18 + col * 3.3, 3.6, row * 2),
+			})
+			p:SetAttribute("Tier", "Military")
+			p:SetAttribute("Item", entry[1])
+			p:SetAttribute("Amount", entry[2])
+			CollectionService:AddTag(p, "LootSpawn")
+		end
 	end
+	rack(armory, Vector3.new(0, 0, 60), "ArmoryTable")
+	-- Wardrobe: every piece of clothing and armor (camo rolled for this map).
+	local wardrobe: { { any } } = {}
+	for _, id in {
+		"RiotHelmet", "TacticalHelmet", "MilitaryHelmet", "AssaultHelmet", "SpecOpsHelmet", "Beanie", "Shemagh",
+		"GasMask", "Bandana", "SkiMask",
+		"TShirt", "Hoodie", "Jacket", "Parka", "Raincoat", "ThiefTop", "KevlarCoat",
+		"TacticalShirt", "MilitaryShirt", "AssaultJacket", "PatrolJacket",
+		"Jeans", "CargoPants", "SnowPants", "ThiefPants", "KevlarPants", "MilitaryPants", "PatrolPants",
+		"TacticalVest", "AssaultVest", "StabVest", "CivilianVest", "MilitaryVest", "SpecOpsVest",
+		"SchoolBag", "DuffleBag", "HikingBag", "AssaultBag", "ALICEPack", "Rucksack",
+	} do
+		local entry: { any } = { id, 1 }
+		table.insert(wardrobe, entry)
+	end
+	rack(wardrobe, Vector3.new(0, 0, 80), "Wardrobe")
 	-- Shooting targets: dummies at 25, 75 and 200 studs (respawn 3s after dying)
 	local function spawnDummy(pos: Vector3, name: string)
 		local dummy = Instance.new("Model")
@@ -169,6 +191,14 @@ function DevMap.buildIfEmpty(mapName: string)
 		CanQuery = false,
 	})
 	CollectionService:AddTag(toxic, "ToxicZone")
+	-- Spec ops loot sits inside toxic zones: bring a gas mask.
+	for i = 0, 2 do
+		local crate = part({ Name = "SpecOpsCrate", Size = Vector3.new(3, 2, 2), Position = Vector3.new(62 + i * 8, 1, 50),
+			Color = Color3.fromRGB(50, 55, 45), Material = Enum.Material.Metal })
+		local spot = part({ Name = "SpecOpsLoot", Size = Vector3.new(1, 1, 1), Position = crate.Position + Vector3.new(0, 1.5, 0) })
+		spot:SetAttribute("Tier", "SpecOps")
+		CollectionService:AddTag(spot, "LootSpawn")
+	end
 
 	-- Campfire
 	local fire = part({

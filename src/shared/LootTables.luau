@@ -1,7 +1,17 @@
 --!strict
--- What each loot spawn tier can roll. weight = relative chance.
--- Tag a Part in the map "LootSpawn" and give it a string attribute Tier
--- (Civilian, Medical, Police, Military, Industrial, Winter).
+-- What each loot tier can roll. weight = relative chance.
+-- Tag a Part in the map "LootSpawn" and give it a string attribute Tier.
+--
+-- Building tiers: Civilian, Medical, Police, Military, Industrial, Winter,
+-- Militia (gang hideouts). SpecOps is the top tier: it only comes from mega
+-- zombies, airdrops and loot spawns inside toxic zones, and it's the only
+-- place to get ALICE packs, rucksacks, spec ops gear, night vision,
+-- explosives and the best attachments.
+--
+-- Camos are rolled per map automatically (see Skins.luau), so these tables
+-- work on both maps.
+--
+-- Zombies drop from the table of their variant (ZombieDrops below).
 
 export type Entry = { id: string, weight: number, min: number?, max: number? }
 
@@ -13,9 +23,17 @@ local LootTables: { [string]: { Entry } } = {
 		{ id = "EnergyDrink", weight = 4 },
 		{ id = "Rag", weight = 8, min = 1, max = 3 },
 		{ id = "TShirt", weight = 5 },
+		{ id = "Hoodie", weight = 4 },
+		{ id = "Jacket", weight = 3 },
+		{ id = "Parka", weight = 1.5 },
 		{ id = "Jeans", weight = 5 },
-		{ id = "Shemagh", weight = 4 },
-		{ id = "Satchel", weight = 3 },
+		{ id = "CargoPants", weight = 2 },
+		{ id = "Shemagh", weight = 3 },
+		{ id = "Bandana", weight = 2 },
+		{ id = "SchoolBag", weight = 3 },
+		{ id = "DuffleBag", weight = 1.5 },
+		{ id = "HikingBag", weight = 1 },
+		{ id = "Flashlight", weight = 3 },
 		{ id = "Matches", weight = 4, min = 1, max = 5 },
 		{ id = "Binoculars", weight = 1 },
 		{ id = "Knife", weight = 3 },
@@ -33,11 +51,17 @@ local LootTables: { [string]: { Entry } } = {
 	},
 	Police = {
 		{ id = "Bandage", weight = 6, min = 1, max = 2 },
-		{ id = "ChestRig", weight = 4 },
-		{ id = "CargoPants", weight = 4 },
-		{ id = "Daypack", weight = 3 },
-		{ id = "EnergyDrink", weight = 5 },
-		{ id = "Binoculars", weight = 3 },
+		{ id = "StabVest", weight = 4 },
+		{ id = "CivilianVest", weight = 2 },
+		{ id = "TacticalVest", weight = 2 },
+		{ id = "RiotHelmet", weight = 3 },
+		{ id = "TacticalHelmet", weight = 1.5 },
+		{ id = "CargoPants", weight = 3 },
+		{ id = "Jacket", weight = 2 },
+		{ id = "HikingBag", weight = 1.5 },
+		{ id = "EnergyDrink", weight = 4 },
+		{ id = "Flashlight", weight = 4 },
+		{ id = "Binoculars", weight = 2 },
 		{ id = "Pistol", weight = 5 },
 		{ id = "PistolMag", weight = 5 },
 		{ id = "Ammo9mm", weight = 8, min = 8, max = 30 },
@@ -45,15 +69,24 @@ local LootTables: { [string]: { Entry } } = {
 		{ id = "Shells12g", weight = 6, min = 4, max = 12 },
 		{ id = "CombatOptic", weight = 3 },
 		{ id = "Holographic", weight = 2 },
-		{ id = "MilitaryHelmet", weight = 2 },
+		{ id = "TacticalLight", weight = 2 },
+		{ id = "Laser", weight = 1 },
 	},
 	Military = {
 		{ id = "MRE", weight = 8 },
 		{ id = "Canteen", weight = 6 },
-		{ id = "DesertShirt", weight = 5 },
-		{ id = "CargoPants", weight = 5 },
-		{ id = "PlateCarrier", weight = 3 },
-		{ id = "MilitaryPack", weight = 2 },
+		{ id = "MilitaryShirt", weight = 5 },
+		{ id = "TacticalShirt", weight = 3 },
+		{ id = "AssaultJacket", weight = 2 },
+		{ id = "PatrolJacket", weight = 2 },
+		{ id = "MilitaryPants", weight = 5 },
+		{ id = "PatrolPants", weight = 2 },
+		{ id = "TacticalVest", weight = 3 },
+		{ id = "AssaultVest", weight = 2 },
+		{ id = "MilitaryVest", weight = 2 },
+		{ id = "MilitaryHelmet", weight = 3 },
+		{ id = "TacticalHelmet", weight = 2 },
+		{ id = "AssaultBag", weight = 2 },
 		{ id = "GasMask", weight = 3 },
 		{ id = "Medkit", weight = 2 },
 		{ id = "Bandage", weight = 5, min = 1, max = 3 },
@@ -65,18 +98,16 @@ local LootTables: { [string]: { Entry } } = {
 		{ id = "BoltRifle", weight = 1 },
 		{ id = "SniperMag", weight = 2 },
 		{ id = "Ammo308", weight = 5, min = 5, max = 20 },
-		{ id = "ACOG", weight = 2 },
-		{ id = "ACOGHybrid", weight = 1 },
-		{ id = "PSO1", weight = 2 },
-		{ id = "BlueSteel", weight = 1 },
+		{ id = "ACOG", weight = 1 },
+		{ id = "PSO1", weight = 1.5 },
 		{ id = "Holographic", weight = 3 },
+		{ id = "CombatOptic", weight = 2 },
 		{ id = "VerticalGrip", weight = 3 },
 		{ id = "HorizontalGrip", weight = 3 },
-		{ id = "MobilityGrip", weight = 2 },
-		{ id = "Suppressor", weight = 2 },
-		{ id = "SpecializedSuppressor", weight = 0.4 },
-		{ id = "MilitaryHelmet", weight = 3 },
-		{ id = "BallisticHelmet", weight = 1 },
+		{ id = "MobilityGrip", weight = 1 },
+		{ id = "Suppressor", weight = 1.5 },
+		{ id = "TacticalLight", weight = 2 },
+		{ id = "Laser", weight = 2 },
 	},
 	Industrial = {
 		{ id = "Scrap", weight = 10, min = 1, max = 5 },
@@ -84,18 +115,79 @@ local LootTables: { [string]: { Entry } } = {
 		{ id = "Rag", weight = 6, min = 1, max = 3 },
 		{ id = "GasMask", weight = 2 },
 		{ id = "WaterBottle", weight = 4 },
+		{ id = "Flashlight", weight = 3 },
 		{ id = "Axe", weight = 4 },
 		{ id = "Shells12g", weight = 2, min = 2, max = 6 },
 	},
 	Winter = {
 		{ id = "Beanie", weight = 8 },
-		{ id = "WinterCoat", weight = 4 },
+		{ id = "Parka", weight = 4 },
+		{ id = "Jacket", weight = 3 },
 		{ id = "SnowPants", weight = 4 },
 		{ id = "Raincoat", weight = 4 },
+		{ id = "SkiMask", weight = 3 },
 		{ id = "HotTea", weight = 6 },
 		{ id = "CannedBeans", weight = 6 },
 		{ id = "Matches", weight = 6, min = 1, max = 5 },
 	},
+	-- Gang hideouts and militia zombies: dark stealthy clothes and kevlar.
+	Militia = {
+		{ id = "ThiefTop", weight = 5 },
+		{ id = "ThiefPants", weight = 5 },
+		{ id = "KevlarCoat", weight = 2 },
+		{ id = "KevlarPants", weight = 2 },
+		{ id = "Hoodie", weight = 4 },
+		{ id = "Parka", weight = 2 },
+		{ id = "Bandana", weight = 5 },
+		{ id = "SkiMask", weight = 4 },
+		{ id = "DuffleBag", weight = 2 },
+		{ id = "TacticalVest", weight = 1.5 },
+		{ id = "Knife", weight = 4 },
+		{ id = "Pistol", weight = 3 },
+		{ id = "PistolMag", weight = 3 },
+		{ id = "Ammo9mm", weight = 6, min = 5, max = 20 },
+		{ id = "Shotgun", weight = 1.5 },
+		{ id = "Shells12g", weight = 3, min = 3, max = 8 },
+		{ id = "AKRifle", weight = 0.6 },
+		{ id = "AKMag", weight = 1 },
+		{ id = "Ammo762", weight = 2, min = 5, max = 20 },
+		{ id = "EnergyDrink", weight = 3 },
+		{ id = "Rag", weight = 3, min = 1, max = 3 },
+	},
+	-- Top tier: mega zombies, airdrops, toxic zones only.
+	SpecOps = {
+		{ id = "ALICEPack", weight = 5 },
+		{ id = "Rucksack", weight = 2.5 },
+		{ id = "SpecOpsVest", weight = 3 },
+		{ id = "SpecOpsHelmet", weight = 3 },
+		{ id = "AssaultHelmet", weight = 2 },
+		{ id = "NightVision", weight = 2.5 },
+		{ id = "FragGrenade", weight = 5, min = 1, max = 3 },
+		{ id = "ACOGHybrid", weight = 3 },
+		{ id = "BlueSteel", weight = 2 },
+		{ id = "ACOG", weight = 3 },
+		{ id = "SpecializedSuppressor", weight = 2 },
+		{ id = "MobilityGrip", weight = 3 },
+		{ id = "LaserLight", weight = 3 },
+		{ id = "MarksmanRifle", weight = 2 },
+		{ id = "BoltRifle", weight = 1.5 },
+		{ id = "Ammo308", weight = 4, min = 10, max = 20 },
+		{ id = "Medkit", weight = 3 },
+		{ id = "Vaccine", weight = 1.5 },
+	},
 }
 
-return LootTables
+-- Zombie variant -> loot tier, how many rolls, and the chance each roll drops.
+export type ZombieDrop = { tier: string, rolls: number, chance: number }
+local ZombieDrops: { [string]: ZombieDrop } = {
+	Civilian = { tier = "Civilian", rolls = 1, chance = 0.45 },
+	Cop = { tier = "Police", rolls = 1, chance = 0.45 },
+	Military = { tier = "Military", rolls = 1, chance = 0.45 },
+	Militia = { tier = "Militia", rolls = 1, chance = 0.45 },
+	Mega = { tier = "SpecOps", rolls = 4, chance = 1 },
+}
+
+return {
+	Tables = LootTables,
+	ZombieDrops = ZombieDrops,
+}

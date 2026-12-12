@@ -17,6 +17,7 @@ export type Item = {
 	durability: number?, -- armor: 0..100
 	attachments: { [string]: Item }?, -- guns: Optic / Grip / Muzzle / Mag
 	mode: string?, -- guns: selected fire mode
+	skin: string?, -- clothing / gear: camo or colour id (Skins.luau)
 }
 
 local InventoryGrid = {}
@@ -116,6 +117,7 @@ function InventoryGrid.copy(item: Item): Item
 	c.rounds = item.rounds
 	c.durability = item.durability
 	c.mode = item.mode
+	c.skin = item.skin
 	if item.attachments then
 		local att = {}
 		for slot, a in item.attachments do

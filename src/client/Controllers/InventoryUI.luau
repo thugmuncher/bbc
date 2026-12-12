@@ -186,7 +186,7 @@ local function describe(item: Item): string
 	if not def then
 		return item.id
 	end
-	local lines = { string.format('<font size="17"><b>%s</b></font>', def.name) }
+	local lines = { string.format('<font size="17"><b>%s</b></font>', ItemDefs.displayName(item)) }
 	table.insert(lines, string.format('<font color="#9a9a8e">%s · %dx%d</font>', def.category, def.size.w, def.size.h))
 	table.insert(lines, def.desc)
 	if def.grid then
@@ -211,7 +211,21 @@ local function describe(item: Item): string
 	end
 	local armor = WeaponDefs.Armor[item.id]
 	if armor then
+		table.insert(lines, string.format("Protects %s: bullets -%d%%, melee/bites -%d%%",
+			armor.area:lower(), armor.reduction * 100, armor.melee * 100))
 		table.insert(lines, string.format("Armor condition: %d%%", item.durability or 100))
+	end
+	if def.stealth then
+		table.insert(lines, string.format("Stealth: zombies spot you %d%% later", def.stealth * 100))
+	end
+	if def.mounts then
+		local nvg = item.attachments and item.attachments.NVG
+		if nvg then
+			table.insert(lines, "Mounted: " .. ItemDefs.displayName(nvg))
+			table.insert(lines, '<font color="#9a9a8e">Ctrl + right-click to take it off</font>')
+		else
+			table.insert(lines, '<font color="#9a9a8e">Drag night vision onto it to mount</font>')
+		end
 	end
 	local gun = WeaponDefs.Guns[item.id]
 	if gun then
@@ -236,8 +250,7 @@ end
 
 local function itemFrame(item: Item, w: number, h: number, cellPx: number?): Frame
 	local cell = cellPx or CELL
-	local def = ItemDefs.get(item.id)
-	local color = def and def.color or Color3.new(0.5, 0.5, 0.5)
+	local color = ItemDefs.colorOf(item)
 	local f = Instance.new("Frame")
 	f.Name = item.uid
 	f.Size = UDim2.fromOffset(w * cell - 4, h * cell - 4)
@@ -250,7 +263,7 @@ local function itemFrame(item: Item, w: number, h: number, cellPx: number?): Fra
 	stroke.Transparency = 0.2
 	stroke.Parent = f
 
-	local name = Theme.label(def and def.name or item.id, 12, Theme.Fonts.Body)
+	local name = Theme.label(ItemDefs.displayName(item), 12, Theme.Fonts.Body)
 	name.Position = UDim2.fromOffset(4, 2)
 	name.Size = UDim2.new(1, -8, 1, -4)
 	name.TextWrapped = true
@@ -328,6 +341,8 @@ local function quickAction(item: Item, source: string)
 	end
 	if source == "Ground" then
 		send({ type = "Pickup", uid = item.uid })
+	elseif def.mounts and UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) then
+		send({ type = "Unmount", uid = item.uid })
 	elseif def.category == "Ammo" then
 		send({ type = "QuickLoad", uid = item.uid })
 	elseif def.category == "Magazine" then
@@ -701,8 +716,7 @@ function InventoryUI.redraw()
 		local worn = state.equipment[c.id]
 		local title = c.id:upper()
 		if worn then
-			local def = ItemDefs.get(worn.id)
-			title = (def and def.name or c.id):upper()
+			title = ItemDefs.displayName(worn):upper()
 		end
 		drawGrid(invScroll, c.id, title, c.items, c.gw, c.gh, i, c.id)
 	end

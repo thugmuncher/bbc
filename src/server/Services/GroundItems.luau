@@ -11,6 +11,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.Config)
+local Skins = require(ReplicatedStorage:WaitForChild("Shared").Skins)
 local ItemDefs = require(Shared.ItemDefs)
 local InventoryGrid = require(Shared.InventoryGrid)
 
@@ -40,8 +41,7 @@ rayParams.FilterType = Enum.RaycastFilterType.Exclude
 rayParams.IgnoreWater = false
 
 local function displayName(item: Item): string
-	local def = ItemDefs.get(item.id)
-	local name = def and def.name or item.id
+	local name = ItemDefs.displayName(item)
 	if item.amount > 1 then
 		name ..= " x" .. item.amount
 	end
@@ -68,8 +68,16 @@ local function makeVisual(item: Item): (Instance, BasePart)
 	local w = def and def.size.w or 1
 	local h = def and def.size.h or 1
 	part.Size = Vector3.new(0.55 * w, 0.3, 0.55 * h)
-	part.Color = def and def.color or Color3.new(0.5, 0.5, 0.5)
+	part.Color = ItemDefs.colorOf(item)
 	part.Material = Enum.Material.SmoothPlastic
+	local tex = Skins.texture(item.skin)
+	if tex then
+		local t = Instance.new("Texture")
+		t.Texture = tex
+		t.Face = Enum.NormalId.Top
+		t.StudsPerTileU, t.StudsPerTileV = 2, 2
+		t.Parent = part
+	end
 	part.Anchored = true
 	part.CanCollide = false
 	part.CanTouch = false
