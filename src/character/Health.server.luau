@@ -1,0 +1,2 @@
+-- Intentionally empty: replaces Roblox's default health regeneration script.
+-- Healing is handled by SurvivalService (only when fed and hydrated).

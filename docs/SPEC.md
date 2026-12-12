@@ -1,0 +1,36 @@
+# Game spec: PvP survival (working title "Dust & Frost")
+
+## Summary
+A first-person PvP survival game on Roblox. You spawn with almost nothing, loot towns
+and military sites, manage an Unturned-style grid inventory, and survive other players,
+zombies, hunger, sickness and the cold. When you die you drop everything.
+
+## Decided
+| Area | Decision |
+|---|---|
+| Platform | Roblox, styled to look like its own game (custom lighting, Blender-built maps/props, custom UI). Default Roblox characters are fine. |
+| Camera | First person only |
+| Inventory | Full Unturned grid: items have W×H sizes and rotate; Shirt, Pants, Vest and Backpack each add their own grid; Pockets (5×3) always exist |
+| Loot | Tiered world spawns, zombies, airdrops/events, dead players |
+| Maps | Two separate maps/servers: **Desert** (Afghanistan-style: mountains, mud-brick villages, outposts) and a small **Snowy Island**. Your gear carries between them. |
+| Players | ~24 per server |
+| Logging out | Gear saves (DayZ-like). Your character stands in the world for 30s after you leave and can be killed and looted. |
+| Survival stats | Health, Bleeding, Broken leg, Hunger, Thirst, Stamina, **Immunity** (green bar) |
+| Immunity | Drops from infected hits and toxic zones → at 0 you get debuffs (Sick: blur, coughing others can hear) → then **Infected** (health drain) until cured |
+| Snowy Island | Heat system: warm clothes + fires keep you warm, getting wet makes you lose heat much faster |
+| First version | Small core loop first, then guns |
+
+## Defaults I picked (easy to change)
+- Infection is curable with Antibiotics or a Vaccine. Dying of it drops your loot like any other death.
+- You get wet from swimming and from rain, and dry off by fires, indoors, or slowly outdoors.
+- Fresh spawn: T-shirt, jeans, 2 rags, 1 bottle of water.
+- Death drops every item around your body. Dropped items despawn after 15 minutes.
+- Loot spawns refill 5–10 minutes after being emptied, but never while a player is within 60 studs.
+- All numbers live in `src/shared/Config.luau`.
+
+## Build plan
+1. **Core mechanics** ✅ (this update): grid inventory, looting, survival stats, death drops, saving, logout body, lighting, test map
+2. **Guns & melee**: knife, axe, pistol, shotgun, AK-style rifle, bolt-action sniper, ammo types, first-person viewmodels, recoil, bullet drop
+3. Zombies (AI, immunity damage, loot drops)
+4. Real maps: Desert first, then Snowy Island (Blender props and buildings)
+5. Airdrops, campfires you can build, map-select menu, attachments
