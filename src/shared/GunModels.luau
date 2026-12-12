@@ -438,6 +438,30 @@ Guns.Shotgun = function(b, _hasMag)
 	}
 end
 
+-- Tactical (rail): emitters are named LaserEmitter / LightEmitter and face
+-- forward (-Z); TacticalLights finds them to project the beam and light.
+local function emitter(b: Builder, name: string, z: number, color: Color3, y: number?)
+	local e = add(b, name, Vector3.new(0.05, 0.05, 0.02), CFrame.new(0, y or 0, z), color, Enum.Material.Neon)
+	e.Transparency = 0.2
+end
+
+local Tacticals: { [string]: (b: Builder) -> () } = {
+	Laser = function(b)
+		add(b, "Laser", Vector3.new(0.08, 0.08, 0.2), CFrame.new(0, 0, 0), POLY)
+		emitter(b, "LaserEmitter", -0.105, RED)
+	end,
+	TacticalLight = function(b)
+		cyl(b, "Light", 0.05, 0.24, Vector3.new(0, 0, 0), POLY, Enum.Material.Metal)
+		cyl(b, "Bezel", 0.06, 0.05, Vector3.new(0, 0, -0.12), METAL2, Enum.Material.Metal)
+		emitter(b, "LightEmitter", -0.15, Color3.fromRGB(255, 250, 225))
+	end,
+	LaserLight = function(b)
+		add(b, "Body", Vector3.new(0.12, 0.11, 0.26), CFrame.new(0, 0, 0), Color3.fromRGB(40, 44, 40))
+		emitter(b, "LightEmitter", -0.135, Color3.fromRGB(255, 250, 225), 0.02)
+		emitter(b, "LaserEmitter", -0.135, RED, -0.035)
+	end,
+}
+
 local Melee: { [string]: (b: Builder) -> GunPoints } = {
 	Knife = function(b)
 		add(b, "Handle", Vector3.new(0.1, 0.12, 0.4), CFrame.new(0, 0, 0.05), POLY)
@@ -454,6 +478,12 @@ local Melee: { [string]: (b: Builder) -> GunPoints } = {
 }
 
 ---------------------------------------------------------------------------
+
+-- Side rail spot for lasers / lights: right side, near the front.
+local function tacticalPoint(points: GunPoints): Vector3
+	local back = if points.grip then points.grip.Z else points.optic.Z
+	return Vector3.new(0.1, points.muzzle.Y - 0.04, back + (points.muzzle.Z - back) * 0.55)
+end
 
 -- attachments: slot -> item id ("Mag" only needs to be present)
 function GunModels.build(weaponId: string, attachments: { [string]: string? }): (Model, Info)
@@ -488,6 +518,7 @@ function GunModels.build(weaponId: string, attachments: { [string]: string? }): 
 		if points.mag then
 			info.slotPoints.Mag = points.mag
 		end
+		info.slotPoints.Tactical = tacticalPoint(points)
 	end
 
 	-- Optic
@@ -515,6 +546,13 @@ function GunModels.build(weaponId: string, attachments: { [string]: string? }): 
 		Grips[gripId](b)
 		b.base = CFrame.identity
 		info.leftHand = points.grip + Vector3.new(0, -0.18, 0)
+	end
+	-- Tactical
+	local tacId = attachments.Tactical
+	if tacId and Tacticals[tacId] and gunBuilder then
+		b.base = CFrame.new(tacticalPoint(points))
+		Tacticals[tacId](b)
+		b.base = CFrame.identity
 	end
 	-- Muzzle
 	local muzzleId = attachments.Muzzle

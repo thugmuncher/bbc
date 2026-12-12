@@ -80,7 +80,25 @@ end
 local function kitString(item: Item): string
 	local kit = kitOf(item)
 	local hasMag = item.attachments ~= nil and item.attachments.Mag ~= nil
-	return string.format("Optic=%s;Grip=%s;Muzzle=%s;Mag=%s", kit.Optic or "", kit.Grip or "", kit.Muzzle or "", if hasMag then "1" else "")
+	return string.format("Optic=%s;Grip=%s;Muzzle=%s;Tactical=%s;Mag=%s", kit.Optic or "", kit.Grip or "",
+		kit.Muzzle or "", kit.Tactical or "", if hasMag then "1" else "")
+end
+
+-- Laser / light modes the held gun's tactical attachment can do, in L-press order.
+local function tacticalModes(item: Item?): { string }
+	local a = item and item.attachments and item.attachments.Tactical
+	local def = a and WeaponDefs.Attachments[a.id]
+	if not def then
+		return {}
+	end
+	if def.laser and def.light then
+		return { "Light", "Laser", "Both" }
+	elseif def.laser then
+		return { "Laser" }
+	elseif def.light then
+		return { "Light" }
+	end
+	return {}
 end
 
 local function publish(player: Player)
@@ -94,7 +112,12 @@ local function publish(player: Player)
 		character:SetAttribute("Weapon", st.slot)
 		character:SetAttribute("WeaponId", item.id)
 		character:SetAttribute("WeaponKit", kitString(item))
+		local mode = character:GetAttribute("GunLight") :: string?
+		if mode and not table.find(tacticalModes(item), mode) then
+			character:SetAttribute("GunLight", nil)
+		end
 	else
+		character:SetAttribute("GunLight", nil)
 		character:SetAttribute("Weapon", nil)
 		character:SetAttribute("WeaponId", nil)
 		character:SetAttribute("WeaponKit", nil)
@@ -204,6 +227,18 @@ function actions.Aim(player: Player, req: any)
 	if character and heldItem(player) then
 		character:SetAttribute("Aiming", req.on == true)
 	end
+end
+
+-- Tactical: L cycles the gun's laser / light (off -> modes -> off).
+function actions.Tactical(player: Player, _req: any)
+	local character = player.Character
+	local modes = tacticalModes((heldItem(player)))
+	if not character or #modes == 0 then
+		return
+	end
+	local cur = character:GetAttribute("GunLight") :: string?
+	local i = if cur then table.find(modes, cur) else 0
+	character:SetAttribute("GunLight", modes[(i or 0) + 1]) -- past the last = nil (off)
 end
 
 function actions.FireMode(player: Player, _req: any)

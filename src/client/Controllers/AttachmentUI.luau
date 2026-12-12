@@ -20,7 +20,7 @@ local WeaponController = require(script.Parent.WeaponController)
 local player = Players.LocalPlayer
 local AttachmentUI = {}
 
-local SLOT_ORDER = { "Optic", "Grip", "Muzzle", "Mag" }
+local SLOT_ORDER = { "Optic", "Grip", "Muzzle", "Tactical", "Mag" }
 local SLOT_NAMES = { Optic = "OPTIC", Grip = "GRIP", Muzzle = "MUZZLE", Mag = "MAGAZINE" }
 
 local gui = Instance.new("ScreenGui")

@@ -71,6 +71,19 @@ local recoilPitch, recoilYaw = 0, 0
 local kick = 0
 local bob = 0
 
+-- Weapon feel (Tarkov-style): the gun lags behind mouse movement, tilts
+-- into strafes, dips on landing, and the aim breathes while scoped.
+local swayX, swayY = 0, 0 -- inertia (radians)
+local lastLook: CFrame? = nil
+local strafeTilt = 0
+local landDip = 0
+local wasInAir = false
+local breathT = 0
+local holdBreath = 0 -- seconds the breath has been held
+local gasp = 0 -- recovering after holding too long
+local breathPitch, breathYaw = 0, 0
+local HOLD_MAX = 5
+
 local bullets: { Bullet } = {}
 local clientShotId = 0
 local ackMap: { [number]: number } = {} -- client shot id -> server shot id
@@ -629,6 +642,8 @@ end
 -- Viewmodel placement (runs after the camera)
 ---------------------------------------------------------------------------
 
+local updateBreath: (dt: number) -> ()
+
 local function setAim(on: boolean)
 	if on == aiming then
 		return
@@ -638,6 +653,40 @@ local function setAim(on: boolean)
 	if on then
 		Remotes.MovementIntent:FireServer("Sprint", false)
 	end
+end
+
+-- Scoped breathing: a slow figure-eight drift of the real aim. Bigger when
+-- tired, smaller crouched / prone. Hold Shift while aiming (standing still)
+-- to hold your breath for a few seconds.
+updateBreath = function(dt: number)
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	local a = aim * aim * (3 - 2 * aim)
+	breathT += dt
+	local stance = character and character:GetAttribute("Stance") or "Stand"
+	local amount = if stance == "Prone" then 0.3 elseif stance == "Crouch" then 0.6 else 1
+	local stamina = (player:GetAttribute("Stamina") :: number?) or 100
+	amount *= 1 + 1.5 * math.clamp(1 - stamina / 40, 0, 1)
+	local still = humanoid ~= nil and humanoid.MoveDirection.Magnitude < 0.1
+	local holding = a > 0.8 and still and gasp <= 0 and UserInputService:IsKeyDown(Enum.KeyCode.LeftShift)
+	if holding then
+		holdBreath += dt
+		amount *= 0.12
+		if holdBreath > HOLD_MAX then
+			gasp = 2
+			holdBreath = 0
+		end
+	else
+		holdBreath = math.max(0, holdBreath - dt * 2)
+	end
+	if gasp > 0 then
+		gasp -= dt
+		amount *= 2.2
+	end
+	local zoom = opticZoom()
+	local deg = 0.32 * amount * a / math.sqrt(math.max(zoom, 1)) -- same feel on every scope
+	breathPitch = deg * math.sin(breathT * 1.3)
+	breathYaw = deg * 0.7 * math.sin(breathT * 0.65 + 0.8)
 end
 
 local function render(dt: number)
@@ -684,11 +733,42 @@ local function render(dt: number)
 	cam.FieldOfView = fov
 	UserInputService.MouseDeltaSensitivity = fov / BASE_FOV
 
-	-- walk bob / sprint lowering
-	local speed = humanoid.MoveDirection.Magnitude * humanoid.WalkSpeed
-	bob += dt * speed * 0.55
-	local bobAmt = (1 - a) * math.clamp(speed / 16, 0, 1)
-	local bobCF = CFrame.new(math.sin(bob) * 0.03 * bobAmt, math.abs(math.cos(bob)) * 0.035 * bobAmt, 0)
+	-- movement bob: figure-eight in step with the footsteps (still there,
+	-- smaller, while aiming)
+	local hrp = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local vel = if hrp then hrp.AssemblyLinearVelocity else Vector3.zero
+	local speed = Vector3.new(vel.X, 0, vel.Z).Magnitude
+	local runK = math.clamp((speed - 12) / 8, 0, 1)
+	bob += dt * speed * (0.62 - 0.14 * runK)
+	local bobAmt = (1 - 0.8 * a) * math.clamp(speed / 12, 0, 1.4)
+	local bobCF = CFrame.new(math.sin(bob) * 0.035 * bobAmt, math.cos(2 * bob) * 0.025 * bobAmt, 0)
+		* CFrame.Angles(math.cos(2 * bob) * rad(0.8) * bobAmt, 0, math.sin(bob) * rad(1.4) * bobAmt)
+
+	-- inertia: the gun trails behind where you're turning
+	local rot = cam.CFrame.Rotation
+	if lastLook then
+		local d = (lastLook :: CFrame):ToObjectSpace(rot)
+		local dx, dy = d:ToEulerAnglesYXZ() -- pitch, yaw
+		local tx = math.clamp(-dy / math.max(dt, 1 / 240) * 0.012, -0.12, 0.12)
+		local ty = math.clamp(-dx / math.max(dt, 1 / 240) * 0.012, -0.1, 0.1)
+		local k = 1 - math.exp(-dt * 11)
+		swayX += (tx - swayX) * k
+		swayY += (ty - swayY) * k
+	end
+	lastLook = rot
+	-- strafing tilts the gun, landing from a jump dips it
+	local right = if hrp then vel:Dot(cam.CFrame.RightVector) else 0
+	strafeTilt += (math.clamp(right / 16, -1, 1) - strafeTilt) * (1 - math.exp(-dt * 8))
+	local inAir = humanoid.FloorMaterial == Enum.Material.Air
+	if wasInAir and not inAir then
+		landDip = math.clamp(-vel.Y / 60, 0.25, 1)
+	end
+	wasInAir = inAir
+	landDip -= landDip * (1 - math.exp(-dt * 7))
+	local m = 1 - 0.75 * a
+	local swayCF = CFrame.new(swayX * 0.18 * m, swayY * 0.14 * m - landDip * 0.12 * m, 0)
+		* CFrame.Angles(swayY * m - landDip * rad(4) * m, swayX * m, swayX * 0.6 * m - strafeTilt * rad(5) * m)
+	bobCF = bobCF * swayCF
 
 	local info = held.info :: GunModels.Info
 	local eye = if altSight and info.eyeAlt then info.eyeAlt else info.eye
@@ -947,7 +1027,8 @@ function WeaponController.start()
 		-- recoil moves the real aim: apply it before any shot this frame
 		local cam = workspace.CurrentCamera
 		if cam and held.gun then
-			cam.CFrame = cam.CFrame * CFrame.Angles(rad(recoilPitch), rad(recoilYaw), 0)
+			updateBreath(dt)
+			cam.CFrame = cam.CFrame * CFrame.Angles(rad(recoilPitch + breathPitch), rad(recoilYaw + breathYaw), 0)
 		end
 		if triggerDown and held.gun and currentMode() == "Auto" then
 			fire()

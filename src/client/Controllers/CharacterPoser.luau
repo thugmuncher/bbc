@@ -1,6 +1,10 @@
 --!strict
--- Procedural full-body poses for every character on this client:
+-- Procedural full-body animation for every character on this client:
+--   Standing: realistic walk / run gait (stride, knee lift, hip twist,
+--   counter-swinging arms, run lean, bob), idle breathing, in-air pose.
 --   Crouch (idle + crouch-walk), Prone (idle + crawl), Lean (upper body tilt).
+--   Zombies use the same system with a shambling gait (model attribute
+--   Gait = "Zombie" or "Mega"); see CharacterPoser.add().
 -- Reads the Stance / Lean character attributes the server sets.
 --
 -- Poses blend smoothly between states. R15 rigs get the full set; R6 rigs only
@@ -22,13 +26,19 @@ local CharacterPoser = {}
 local rad = math.rad
 local ID = CFrame.identity
 
+local standing: (rig: any, t: { [string]: CFrame }, speed: number, leanRoll: number, busy: boolean) -> ()
+
 type Rig = {
 	character: Model,
 	hrp: BasePart,
+	humanoid: Humanoid?,
 	joints: { [string]: Motor6D },
 	current: { [string]: CFrame },
 	phase: number,
 	active: boolean,
+	t: number, -- seconds alive (idle breathing)
+	air: number, -- 0..1 blend into the in-air pose
+	speed: number, -- smoothed ground speed
 }
 
 local rigs: { [Model]: Rig } = {}
@@ -60,6 +70,114 @@ local REAL_LEGS = hasReal("CrouchIdle") or hasReal("ProneIdle")
 local function armsBusy(character: Model): boolean
 	-- item use and (later) held weapons pose the arms themselves
 	return character:GetAttribute("UseAnim") ~= nil or character:GetAttribute("Weapon") ~= nil
+end
+
+local function lerp(a: number, b: number, k: number): number
+	return a + (b - a) * k
+end
+
+-- Standing locomotion. Phase runs one full stride (two steps) per 2*pi.
+standing = function(rig: Rig, t: { [string]: CFrame }, speed: number, leanRoll: number, busy: boolean)
+	local gait = (rig.character:GetAttribute("Gait") :: string?) or "Human"
+	local zombie, mega = gait == "Zombie", gait == "Mega"
+	local walkSpeed = if zombie then 5 elseif mega then 8 else M.WalkSpeed
+	local runSpeed = if zombie then 16 elseif mega then 18 else M.SprintSpeed
+	local run = math.clamp((speed - walkSpeed) / math.max(runSpeed - walkSpeed, 1), 0, 1)
+	local move = math.clamp(speed / 3.5, 0, 1)
+	local ph = rig.phase
+	local s, c = math.sin(ph), math.cos(ph)
+	local time = rig.t
+
+	-- whole body: forward lean, bob (low on each foot strike), pelvis twist
+	local lean = rad(lerp(2, 11, run)) * move
+	local bobAmp = lerp(0.045, 0.1, run) * move
+	local twist = rad(lerp(7, 5, run)) * move * s
+	local hipDrop = rad(2.5) * move * c
+	if zombie then
+		lean = rad(10 + 10 * run) * math.max(move, 0.4)
+		twist *= 1.6
+		hipDrop *= 2
+	elseif mega then
+		lean = rad(16 + 6 * run)
+		bobAmp = lerp(0.12, 0.22, run) * move
+	end
+	local breathe = math.sin(time * 1.7) * (1 - move)
+	t.Root = CFrame.new(0, bobAmp * math.cos(2 * ph) - (if mega then 0.25 else 0), 0)
+		* CFrame.Angles(-lean, twist, hipDrop + rad(0.8) * math.sin(time * 0.45) * (1 - move))
+
+	-- legs
+	local stride = rad(lerp(26, 46, run)) * move
+	if zombie then
+		stride *= 0.8
+	end
+	local function leg(side: string, sign: number)
+		local ls, lc = sign * s, sign * c
+		local amp = stride
+		if zombie and sign < 0 then
+			amp *= 0.6 -- dragging limp
+		end
+		local hip = amp * ls + lean
+		local swing = math.max(0, lc) ^ 1.3 -- leg travelling forward: knee lifts
+		local knee = -(rad(lerp(6, 18, run)) * move + rad(lerp(38, 98, run)) * swing * move)
+		if mega then
+			knee -= rad(22)
+			hip += rad(14)
+		end
+		local toeOff = rad(14 + 10 * run) * math.max(0, -ls) * move
+		t[side .. "Hip"] = CFrame.Angles(hip, 0, rad(sign * -1.5))
+		t[side .. "Knee"] = CFrame.Angles(knee, 0, 0)
+		t[side .. "Ankle"] = CFrame.Angles(-(hip + knee) * 0.75 - toeOff + lean, 0, 0)
+	end
+	leg("Right", 1)
+	leg("Left", -1)
+
+	-- upper body counter-rotates so the shoulders stay square (fully when
+	-- holding a gun, so the weapon doesn't wave around)
+	local counter = if busy then -twist else -twist * 1.6
+	t.Waist = CFrame.Angles(rad(1.2) * breathe - (if run > 0 and not busy then rad(4) * run else 0), counter, leanRoll)
+	t.Neck = CFrame.Angles(lean * 0.8 + (if zombie then -rad(14) else 0), -(twist + counter) * 0.6,
+		if zombie then rad(10) * math.sin(time * 0.9) else 0)
+
+	-- arms swing opposite the legs; running pumps with bent elbows
+	if not busy then
+		local function arm(side: string, sign: number)
+			local fwd = -sign * s -- right arm forward with the left leg
+			local shoulder, elbow, out
+			if zombie then
+				shoulder = rad(78 + 6 * math.sin(time * 2.1 + sign) + 18 * fwd * run)
+				elbow = rad(12 + 8 * math.sin(time * 1.7 + sign))
+				out = rad(sign * -6)
+			elseif mega then
+				shoulder = rad(-8 + 26 * fwd * move)
+				elbow = rad(18)
+				out = rad(sign * 16)
+			else
+				shoulder = rad(lerp(22, 58, run)) * fwd * move + rad(1.5) * breathe
+				elbow = rad(lerp(10, 82, run)) * move + rad(14) * math.max(0, fwd) * move * (1 - run) + rad(4)
+				out = rad(sign * (3 + 2 * run))
+			end
+			t[side .. "Shoulder"] = CFrame.Angles(shoulder, 0, out)
+			t[side .. "Elbow"] = CFrame.Angles(elbow, 0, 0)
+		end
+		arm("Right", 1)
+		arm("Left", -1)
+	end
+
+	-- in the air: knees tucked, arms out a little
+	local a = rig.air
+	if a > 0.01 then
+		local function mix(key: string, goal: CFrame)
+			t[key] = (t[key] or ID):Lerp(goal, a)
+		end
+		mix("RightHip", CFrame.Angles(rad(28), 0, 0))
+		mix("RightKnee", CFrame.Angles(-rad(40), 0, 0))
+		mix("LeftHip", CFrame.Angles(rad(8), 0, 0))
+		mix("LeftKnee", CFrame.Angles(-rad(20), 0, 0))
+		if not busy then
+			mix("RightShoulder", CFrame.Angles(rad(15), 0, rad(22)))
+			mix("LeftShoulder", CFrame.Angles(rad(15), 0, -rad(22)))
+		end
+	end
 end
 
 -- Builds the target pose for every joint we control. Missing = identity.
@@ -110,8 +228,8 @@ local function targetPose(rig: Rig, stance: string, lean: number, speed: number)
 			arm("Right", 1)
 			arm("Left", -1)
 		end
-	elseif lean ~= 0 then
-		t.Waist = CFrame.Angles(0, 0, leanRoll)
+	elseif not rig.joints.R6Root then
+		standing(rig, t, speed, leanRoll, busy)
 	end
 	return t
 end
@@ -132,23 +250,57 @@ local function makeRig(character: Model): Rig?
 	if character:FindFirstChild("UpperTorso") then
 		joints.R6Root = nil :: any
 	end
-	return { character = character, hrp = hrp, joints = joints, current = {}, phase = 0, active = false }
+	return {
+		character = character,
+		hrp = hrp,
+		humanoid = character:FindFirstChildOfClass("Humanoid"),
+		joints = joints,
+		current = {},
+		phase = 0,
+		active = false,
+		t = 0,
+		air = 0,
+		speed = 0,
+	}
 end
 
+local CULL = 260 -- studs: characters further away aren't animated
+
 local function step(dt: number)
-	local k = 1 - math.exp(-dt * 12) -- smooth blend factor
+	local cam = workspace.CurrentCamera
+	local camPos = if cam then cam.CFrame.Position else Vector3.zero
 	for character, rig in rigs do
 		if not character.Parent then
 			rigs[character] = nil
 			continue
 		end
+		if (rig.hrp.Position - camPos).Magnitude > CULL then
+			continue
+		end
 		local stance = (character:GetAttribute("Stance") :: string?) or "Stand"
 		local lean = (character:GetAttribute("Lean") :: number?) or 0
 		local vel = rig.hrp.AssemblyLinearVelocity
-		local speed = Vector3.new(vel.X, 0, vel.Z).Magnitude
-		rig.phase += dt * speed * (if stance == "Prone" then 2.2 else 1.1)
+		local flat = Vector3.new(vel.X, 0, vel.Z)
+		rig.speed += (flat.Magnitude - rig.speed) * (1 - math.exp(-dt * 10))
+		local speed = rig.speed
+		rig.t += dt
+		local humanoid = rig.humanoid
+		local dead = humanoid ~= nil and humanoid.Health <= 0
+		local inAir = humanoid ~= nil and humanoid.FloorMaterial == Enum.Material.Air
+		rig.air += ((if inAir then 1 else 0) - rig.air) * (1 - math.exp(-dt * 8))
+		if stance == "Stand" then
+			-- radians per stud travelled: longer strides when running; walking
+			-- backwards plays the cycle in reverse
+			local look = rig.hrp.CFrame.LookVector
+			local dir = if flat:Dot(Vector3.new(look.X, 0, look.Z)) < -0.3 * flat.Magnitude then -1 else 1
+			local run = math.clamp((speed - M.WalkSpeed) / (M.SprintSpeed - M.WalkSpeed), 0, 1)
+			rig.phase += dt * speed * (0.62 - 0.14 * run) * dir * (if inAir then 0.2 else 1)
+		else
+			rig.phase += dt * speed * (if stance == "Prone" then 2.2 else 1.1)
+		end
+		local k = 1 - math.exp(-dt * (if stance == "Stand" then 22 else 12))
 
-		local wants = stance ~= "Stand" or lean ~= 0
+		local wants = not dead and (stance ~= "Stand" or lean ~= 0 or not rig.joints.R6Root)
 		if not wants and not rig.active then
 			continue
 		end
@@ -238,6 +390,18 @@ local function watch(p: Player)
 	p.CharacterAdded:Connect(add)
 	if p.Character then
 		task.spawn(add, p.Character)
+	end
+end
+
+-- Animate any rig (zombies, mega zombies) with this system.
+function CharacterPoser.add(model: Model)
+	if rigs[model] then
+		return
+	end
+	local rig = makeRig(model)
+	if rig then
+		rig.phase = math.random() * math.pi * 2
+		rigs[model] = rig
 	end
 end
 
