@@ -136,11 +136,49 @@ function InventoryService.sendState(player: Player)
 	for i, it in data.pockets do
 		pockets[i] = InventoryGrid.copy(it)
 	end
-	Remotes.InventorySync:FireClient(player, { kind = "State", equipment = equipment, pockets = pockets })
+	Remotes.InventorySync:FireClient(player, { kind = "State", equipment = equipment, pockets = pockets, hotbar = InventoryService.resolveHotbar(data) })
 	updateGearAttributes(player, data)
 	for _, fn in changedListeners do
 		fn(player)
 	end
+end
+
+-- Hotbar keys 3-9 are bound to an item. When that exact item is gone (used
+-- up, dropped) the key moves on to another of the same kind you carry.
+function InventoryService.resolveHotbar(data: Data): { [string]: { id: string, uid: string?, count: number } }
+	local out = {}
+	local hotbar: { [string]: { id: string, uid: string? } } = data.hotbar or {}
+	data.hotbar = hotbar
+	for key, b in hotbar do
+		local count = 0
+		local stillThere = false
+		local other: string? = nil
+		local function scan(it: Item)
+			if it.id == b.id then
+				count += it.amount
+				if it.uid == b.uid then
+					stillThere = true
+				end
+				other = other or it.uid
+			end
+		end
+		for _, worn in data.equipment do
+			scan(worn)
+		end
+		for _, containerId in AUTO_ORDER do
+			local list = getContainer(data, containerId)
+			if list then
+				for _, it in list do
+					scan(it)
+				end
+			end
+		end
+		if not stillThere then
+			b.uid = other
+		end
+		out[key] = { id = b.id, uid = b.uid, count = count }
+	end
+	return out
 end
 
 local function notify(player: Player, text: string)
@@ -174,7 +212,10 @@ local function placeAt(data: Data, item: Item, target: string, x: number?, y: nu
 
 	if target:sub(1, 6) == "Equip:" then
 		local slot = target:sub(7)
-		if def.slot ~= slot then
+		if not ItemDefs.fitsSlot(item.id, slot) then
+			if slot == "Secondary" and def.slot == "Primary" then
+				return false, "Too big for the secondary slot"
+			end
 			return false, "That doesn't go there"
 		end
 		if data.equipment[slot] then
@@ -228,8 +269,9 @@ local function autoPlace(data: Data, item: Item): (boolean, string?)
 			end
 		end
 	end
-	if def.slot and not data.equipment[def.slot] then
-		return placeAt(data, item, "Equip:" .. def.slot)
+	local slot = ItemDefs.slotFor(item.id, data.equipment)
+	if slot then
+		return placeAt(data, item, "Equip:" .. slot)
 	end
 	if hasContents(item) then
 		return false, "Take off your " .. (def.slot or "gear") .. " first"
@@ -504,6 +546,32 @@ function actions.ToggleLight(player: Player, data: Data, _req: any): (boolean, s
 		return false, "You don't have a flashlight"
 	end
 	character:SetAttribute("Light", not character:GetAttribute("Light"))
+	return true
+end
+
+-- Bind { slot = 3..9, uid }: put an item on a hotbar key (uid nil = clear).
+function actions.Bind(_player: Player, data: Data, req: any): (boolean, string?)
+	local slot = req.slot
+	if typeof(slot) ~= "number" or slot ~= math.floor(slot) or slot < 3 or slot > 9 then
+		return false, nil
+	end
+	local hotbar: { [string]: { id: string, uid: string? } } = data.hotbar or {}
+	data.hotbar = hotbar
+	local key = tostring(slot)
+	if req.uid == nil then
+		hotbar[key] = nil
+		return true
+	end
+	local item = findItem(data, req.uid)
+	if not item then
+		return false, nil
+	end
+	for k, b in hotbar do
+		if b.uid == item.uid then
+			hotbar[k] = nil -- one key per item
+		end
+	end
+	hotbar[key] = { id = item.id, uid = item.uid }
 	return true
 end
 

@@ -42,7 +42,9 @@ end
 -- State
 ---------------------------------------------------------------------------
 
-local state: { equipment: { [string]: Item }, pockets: { Item } } = { equipment = {}, pockets = {} }
+export type HotbarEntry = { id: string, uid: string?, count: number }
+local state: { equipment: { [string]: Item }, pockets: { Item }, hotbar: { [string]: HotbarEntry }? } = { equipment = {}, pockets = {}, hotbar = {} }
+local hovered: { item: Item, source: string }? = nil
 local nearbyItems: { Item } = {}
 local nearbySignature = ""
 
@@ -350,7 +352,7 @@ local function quickAction(item: Item, source: string)
 	elseif def.use then
 		send({ type = "Use", uid = item.uid })
 	elseif def.slot and source:sub(1, 6) ~= "Equip:" then
-		send({ type = "Move", uid = item.uid, to = "Equip:" .. def.slot })
+		send({ type = "Move", uid = item.uid, to = "Equip:" .. (ItemDefs.slotFor(item.id, state.equipment) or def.slot) })
 	elseif source:sub(1, 6) == "Equip:" then
 		-- Take off: first free spot in another container.
 		for _, c in containerList() do
@@ -407,7 +409,7 @@ local function currentTarget(): Target?
 
 	for slot, frame in slotFrames do
 		if within(frame, p) then
-			local ok = def.slot == slot and state.equipment[slot] == nil
+			local ok = ItemDefs.fitsSlot(d.item.id, slot) and state.equipment[slot] == nil
 			return { kind = "slot", id = "Equip:" .. slot, valid = ok }
 		end
 	end
@@ -575,12 +577,16 @@ local function hookItem(f: GuiObject, item: Item, source: string)
 		end
 	end)
 	f.MouseEnter:Connect(function()
+		hovered = { item = item, source = source }
 		if not drag then
 			tipText.Text = describe(item)
 			tooltip.Visible = true
 		end
 	end)
 	f.MouseLeave:Connect(function()
+		if hovered and hovered.item == item then
+			hovered = nil
+		end
 		tooltip.Visible = false
 	end)
 end
@@ -691,7 +697,7 @@ local function drawGear()
 			end
 			hookItem(f, worn, "Equip:" .. slot)
 		else
-			local empty = Theme.label(slot == "Primary" and "Rifle / shotgun" or slot == "Secondary" and "Pistol / melee" or "Empty", 12, Theme.Fonts.Body)
+			local empty = Theme.label(slot == "Primary" and "Any weapon" or slot == "Secondary" and "Pistol / melee" or "Empty", 12, Theme.Fonts.Body)
 			empty.TextColor3 = Theme.Colors.Faint
 			empty.TextXAlignment = Enum.TextXAlignment.Center
 			empty.Size = UDim2.fromScale(1, 1)
@@ -796,12 +802,17 @@ end
 local stateListeners: { () -> () } = {}
 
 -- Latest inventory snapshot from the server (read-only).
-function InventoryUI.getState(): { equipment: { [string]: Item }, pockets: { Item } }
+function InventoryUI.getState(): { equipment: { [string]: Item }, pockets: { Item }, hotbar: { [string]: HotbarEntry }? }
 	return state
 end
 
 function InventoryUI.onState(fn: () -> ())
 	table.insert(stateListeners, fn)
+end
+
+-- The item under the mouse in the open inventory (for hotbar binding).
+function InventoryUI.getHovered(): { item: Item, source: string }?
+	return if open then hovered else nil
 end
 
 function InventoryUI.isOpen(): boolean
@@ -833,6 +844,7 @@ function InventoryUI.start()
 		if msg.kind == "State" then
 			state.equipment = msg.equipment or {}
 			state.pockets = msg.pockets or {}
+			state.hotbar = msg.hotbar or {}
 			for _, fn in stateListeners do
 				task.spawn(fn)
 			end

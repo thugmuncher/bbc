@@ -37,6 +37,7 @@ export type Data = {
 	pockets: { Item },
 	stats: Stats?, -- nil = fresh character, use defaults
 	positions: { [string]: { number } }, -- per map: {x, y, z}
+	hotbar: { [string]: { id: string, uid: string? } }?, -- keys "3".."9": item bound to that key
 	lock: { jobId: string, time: number }?,
 }
 
@@ -116,6 +117,7 @@ function PlayerData.freshCharacter(previous: Data?): Data
 		pockets = { rag, water },
 		stats = nil,
 		positions = {},
+		hotbar = {},
 		lock = previous and previous.lock or nil,
 	}
 end
@@ -180,6 +182,7 @@ function PlayerData.load(player: Player): Data?
 			data.positions = data.positions or {}
 			data.pockets = data.pockets or {}
 			data.equipment = data.equipment or {}
+			data.hotbar = data.hotbar or {}
 			PlayerData.migrate(data)
 			loaded[userId] = data
 			return data

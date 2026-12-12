@@ -27,6 +27,8 @@ zombies, hunger, sickness and the cold. When you die you drop everything.
 | Death | All HUD disappears; the screen fades to colorless and blurry |
 | Ammo | Unturned magazines: load loose rounds into mags; reload swaps in your fullest mag. Shotgun loads shells one by one |
 | Armor | Helmets cut headshot damage, plate carrier cuts body damage; armor wears down |
+| Hotbar | Unturned-style: 1 Primary (any weapon), 2 Secondary (small weapons only: pistols, compact SMGs, melee), 3–9 any item you carry (hover + number to bind) |
+| Getting hit | Red flash and a camera flinch scaled by the damage, kicked away from the attacker |
 | Attachments | Hold T with a gun out: gun comes up close, click a slot, pick a part |
 | Scopes | Real 3D scopes you look through (lens, reticle inside, eyepiece ring), not an image overlay. Combat Optic (red dot), Holographic, ACOG 4x, ACOG Hybrid (4x + red dot on top, V to switch), PSO-1 4x, Blue Steel 4–8x (scroll) |
 | Grips | Vertical (less climb), Horizontal (less side kick, tighter hipfire), Mobility (faster reload, draw, aiming) |

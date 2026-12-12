@@ -43,7 +43,9 @@ Add `Raining` = `true` (boolean) to test rain.
 | Shift | Sprint |
 | C / Z | Crouch / prone (toggle). Space gets you back up |
 | Q / E (hold) | Lean left / right |
-| 1 / 2 | Draw primary / secondary (press again to holster) |
+| 1 / 2 | Draw primary / secondary (press again to holster). Primary takes any weapon; secondary only pistols and melee |
+| 3–9 | Hotbar: use what's on that key (meds, food, grenade, flashlight, night vision) |
+| 3–9 over an item (inventory open) | Put that item on the key (same key again takes it off) |
 | Left / right mouse | Fire (or swing) / aim down sights |
 | R | Reload (swaps in your fullest magazine) |
 | B | Fire mode (AK: auto / semi) |

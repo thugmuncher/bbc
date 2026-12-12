@@ -5,7 +5,7 @@
 
 export type Gun = {
 	kind: "Gun",
-	slot: string, -- equipment slot it lives in: Primary / Secondary
+	slot: string, -- Primary = big (primary slot only); Secondary = small (either slot)
 	damage: number, -- per bullet (per pellet for shotguns)
 	headMult: number,
 	limbMult: number,
@@ -110,7 +110,7 @@ local Guns: { [string]: Gun } = {
 
 local MeleeWeapons: { [string]: Melee } = {
 	Knife = { kind = "Melee", slot = "Secondary", damage = 30, headMult = 1.5, cooldown = 0.45, range = 5.5, draw = 0.25 },
-	Axe = { kind = "Melee", slot = "Primary", damage = 52, headMult = 1.5, cooldown = 0.95, range = 6.5, draw = 0.5 },
+	Axe = { kind = "Melee", slot = "Secondary", damage = 52, headMult = 1.5, cooldown = 0.95, range = 6.5, draw = 0.5 },
 }
 
 local Attachments: { [string]: Attachment } = {

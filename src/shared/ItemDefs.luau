@@ -256,7 +256,7 @@ add({ id = "Flashlight", name = "Flashlight", desc = "Clip-on light. Press L to 
 add({ id = "Knife", name = "Combat Knife", desc = "Quick melee.", category = "Weapon",
 	size = { w = 1, h = 2 }, slot = "Secondary", color = Color3.fromRGB(90, 90, 95) })
 add({ id = "Axe", name = "Fire Axe", desc = "Slow, heavy melee.", category = "Weapon",
-	size = { w = 1, h = 3 }, slot = "Primary", color = Color3.fromRGB(170, 40, 35) })
+	size = { w = 1, h = 3 }, slot = "Secondary", color = Color3.fromRGB(170, 40, 35) })
 add({ id = "Pistol", name = "Service Pistol", desc = "9mm sidearm. 15-round mags.", category = "Weapon",
 	size = { w = 2, h = 2 }, slot = "Secondary", color = Color3.fromRGB(45, 45, 48) })
 add({ id = "Shotgun", name = "Pump Shotgun", desc = "12 gauge, loads shells one by one.", category = "Weapon",
@@ -358,6 +358,35 @@ M.Renamed = {
 }
 
 type ItemLike = { id: string, skin: string? }
+
+-- Can this item go in that equipment slot? Weapons follow Unturned's rule:
+-- Primary takes any weapon; Secondary only small ones (slot = "Secondary":
+-- pistols, compact SMGs, melee).
+function M.fitsSlot(id: string, slot: string): boolean
+	local def = M.get(id)
+	if not def or not def.slot then
+		return false
+	end
+	if slot == "Primary" then
+		return def.slot == "Primary" or def.slot == "Secondary"
+	end
+	return def.slot == slot
+end
+
+-- Where right-click / pickup puts it: its own slot, or Primary if that's taken.
+function M.slotFor(id: string, equipment: { [string]: any }): string?
+	local def = M.get(id)
+	if not def or not def.slot then
+		return nil
+	end
+	if equipment[def.slot] == nil then
+		return def.slot
+	end
+	if def.slot == "Secondary" and equipment.Primary == nil then
+		return "Primary"
+	end
+	return nil
+end
 
 -- "Tactical Vest (Olive Green)"
 function M.displayName(item: ItemLike): string
