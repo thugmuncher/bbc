@@ -1,4 +1,4 @@
-# Dust & Frost (working title)
+# Uninfected
 
 A first-person PvP survival game for Roblox with an Unturned-style grid inventory.
 See [docs/SPEC.md](docs/SPEC.md) for the design.

@@ -1,6 +1,6 @@
 # Game Overview
 
-**Dust & Frost** (placeholder name) is a first-person PvP survival game for Roblox.
+**Uninfected** is a first-person PvP survival game for Roblox.
 
 You spawn with almost nothing. You loot towns, police stations and military sites, manage a [[Grid Inventory]] like Unturned's, and try to stay alive against other players, [[Zombies]], hunger, sickness and the cold. When you die you drop everything.
 
