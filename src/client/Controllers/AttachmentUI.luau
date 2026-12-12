@@ -21,7 +21,7 @@ local player = Players.LocalPlayer
 local AttachmentUI = {}
 
 local SLOT_ORDER = { "Optic", "Grip", "Muzzle", "Tactical", "Mag" }
-local SLOT_NAMES = { Optic = "OPTIC", Grip = "GRIP", Muzzle = "MUZZLE", Mag = "MAGAZINE" }
+local SLOT_NAMES = { Optic = "OPTIC", Grip = "GRIP", Muzzle = "MUZZLE", Tactical = "TACTICAL", Mag = "MAGAZINE" }
 
 local gui = Instance.new("ScreenGui")
 gui.Name = "Attachments"

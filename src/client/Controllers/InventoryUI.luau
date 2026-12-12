@@ -715,6 +715,9 @@ local function clearScroll(scroll: ScrollingFrame)
 end
 
 function InventoryUI.redraw()
+	-- The item frames are rebuilt, so a tooltip for the old ones would stick.
+	hovered = nil
+	tooltip.Visible = false
 	table.clear(grids)
 	drawGear()
 	clearScroll(invScroll)
@@ -859,7 +862,14 @@ function InventoryUI.start()
 			InventoryUI.setOpen(not open)
 		end
 		return Enum.ContextActionResult.Sink
-	end, true, Enum.KeyCode.Tab, Enum.KeyCode.I, Enum.KeyCode.ButtonSelect)
+	end, true, Enum.KeyCode.I, Enum.KeyCode.ButtonSelect)
+	-- Roblox's player list takes Tab before any game binding sees it, so Tab is
+	-- read straight from UserInputService (ignoring gameProcessed) instead.
+	UserInputService.InputBegan:Connect(function(input)
+		if input.KeyCode == Enum.KeyCode.Tab and not UserInputService:GetFocusedTextBox() then
+			InventoryUI.setOpen(not open)
+		end
+	end)
 	ContextActionService:SetTitle("ToggleInventory", "Bag")
 	ContextActionService:SetPosition("ToggleInventory", UDim2.new(1, -170, 0, 20))
 

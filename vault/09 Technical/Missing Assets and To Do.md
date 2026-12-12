@@ -18,7 +18,10 @@
 - [ ] Zombie pathfinding around buildings
 - [ ] Proper Blender models for guns and the [[Mega Zombie]]
 
-## Needs playtesting
-Nothing has been run in Studio. Likely to need tuning: rock throws, zombie sight, flinch strength, breathing sway, night darkness.
+## Playtest status
+First Studio run on 2026-12-12 (test map, solo). Working: test map builds, HUD, walking, inventory (Tab / I), picking up from the Nearby panel, loading ammo, drawing the AK, shooting (25-stud dummy killed), zombies spawning near the player.
+Fixed on that run: attachment screen crashed on load (missing Tactical label), Tab was swallowed by Roblox's player list, tooltip stuck after an item left the grid.
+Not yet checked: melee, reloads, attachments screen, scopes, healing, stances, night, NVG, grenades, mega zombie, zombie attacks, death and respawn.
+Likely to need tuning: rock throws, zombie sight, flinch strength, breathing sway, night darkness, first-person gun size.
 
 See [[Roadmap]].

@@ -16,7 +16,7 @@ Read first:
 - End commit messages with the attribution lines the session gives you. Never put model names in code or files.
 - The user's email is private.
 - The user writes short, typo-heavy messages, often several ideas at once, and wants things built rather than discussed. Pick sensible defaults, say what you picked, and keep going.
-- Report honestly: nothing here has been playtested in Roblox Studio.
+- Report honestly: only part of the game has been playtested in Studio (see vault note Missing Assets and To Do).
 
 ## State of the game (all built, type-checked, pushed)
 | Area | Status |
@@ -35,7 +35,8 @@ Read first:
 | Obsidian vault | Done |
 
 ## Not done / known gaps
-- **Never run in Studio.** Expect bugs and tuning (rock throws, zombie sight, flinch, sway, night darkness).
+- **First Studio run done (2026-12-12):** walk, inventory, loot, AK shooting and zombie spawning work on the test map. Most other systems still unchecked; expect bugs and tuning (rock throws, zombie sight, flinch, sway, night darkness).
+- Code is put into the user's open Studio place directly with the Studio tools (no Rojo; the user does not want it). Keep `src/` and the place in step.
 - User still has to: import `assets/models/GearModels.fbx` into ReplicatedStorage as `GearModels` (gear is boxes until then); upload `assets/camo/*.png` and paste ids into `Config.CamoTextures`.
 - No sounds at all (gunshots, cough, zombies, explosions): ids are empty in Config.
 - Real maps (Desert, Snowy Island) not built; only the self-building test map (`DevMap`).
