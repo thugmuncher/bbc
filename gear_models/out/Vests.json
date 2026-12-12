@@ -1,0 +1,230 @@
+[
+ {
+  "item": "TacticalVest",
+  "kind": "Vest",
+  "mesh": "TacticalVest_Skin",
+  "role": "Skin",
+  "attach": "UpperTorso",
+  "tris": 1342,
+  "offset": [
+   0.0,
+   -0.022,
+   0.002
+  ],
+  "size": [
+   2.092,
+   1.817,
+   1.776
+  ],
+  "ok": true
+ },
+ {
+  "item": "TacticalVest",
+  "kind": "Vest",
+  "mesh": "TacticalVest_Dark",
+  "role": "Dark",
+  "attach": "UpperTorso",
+  "tris": 530,
+  "offset": [
+   0.0,
+   -0.095,
+   0.002
+  ],
+  "size": [
+   2.118,
+   1.27,
+   1.772
+  ],
+  "ok": true
+ },
+ {
+  "item": "MilitaryVest",
+  "kind": "Vest",
+  "mesh": "MilitaryVest_Skin",
+  "role": "Skin",
+  "attach": "UpperTorso",
+  "tris": 1336,
+  "offset": [
+   0.0,
+   -0.054,
+   0.01
+  ],
+  "size": [
+   2.102,
+   1.912,
+   1.808
+  ],
+  "ok": true
+ },
+ {
+  "item": "MilitaryVest",
+  "kind": "Vest",
+  "mesh": "MilitaryVest_Dark",
+  "role": "Dark",
+  "attach": "UpperTorso",
+  "tris": 664,
+  "offset": [
+   0.0,
+   -0.105,
+   0.01
+  ],
+  "size": [
+   2.128,
+   1.29,
+   1.804
+  ],
+  "ok": true
+ },
+ {
+  "item": "AssaultVest",
+  "kind": "Vest",
+  "mesh": "AssaultVest_Skin",
+  "role": "Skin",
+  "attach": "UpperTorso",
+  "tris": 1050,
+  "offset": [
+   0.0,
+   -0.024,
+   -0.011
+  ],
+  "size": [
+   2.07,
+   1.752,
+   1.474
+  ],
+  "ok": true
+ },
+ {
+  "item": "AssaultVest",
+  "kind": "Vest",
+  "mesh": "AssaultVest_Dark",
+  "role": "Dark",
+  "attach": "UpperTorso",
+  "tris": 434,
+  "offset": [
+   0.0,
+   -0.21,
+   -0.011
+  ],
+  "size": [
+   1.8,
+   1.38,
+   1.47
+  ],
+  "ok": true
+ },
+ {
+  "item": "StabVest",
+  "kind": "Vest",
+  "mesh": "StabVest_Skin",
+  "role": "Skin",
+  "attach": "UpperTorso",
+  "tris": 312,
+  "offset": [
+   0.0,
+   -0.1,
+   -0.0
+  ],
+  "size": [
+   1.84,
+   1.52,
+   1.184
+  ],
+  "ok": true
+ },
+ {
+  "item": "StabVest",
+  "kind": "Vest",
+  "mesh": "StabVest_Dark",
+  "role": "Dark",
+  "attach": "UpperTorso",
+  "tris": 942,
+  "offset": [
+   0.0,
+   0.081,
+   -0.021
+  ],
+  "size": [
+   2.068,
+   1.522,
+   1.278
+  ],
+  "ok": true
+ },
+ {
+  "item": "CivilianVest",
+  "kind": "Vest",
+  "mesh": "CivilianVest_Skin",
+  "role": "Skin",
+  "attach": "UpperTorso",
+  "tris": 896,
+  "offset": [
+   0.0,
+   -0.028,
+   -0.005
+  ],
+  "size": [
+   2.06,
+   1.744,
+   1.236
+  ],
+  "ok": true
+ },
+ {
+  "item": "CivilianVest",
+  "kind": "Vest",
+  "mesh": "CivilianVest_Dark",
+  "role": "Dark",
+  "attach": "UpperTorso",
+  "tris": 190,
+  "offset": [
+   0.0,
+   -0.408,
+   -0.561
+  ],
+  "size": [
+   1.18,
+   0.985,
+   0.121
+  ],
+  "ok": true
+ },
+ {
+  "item": "SpecOpsVest",
+  "kind": "Vest",
+  "mesh": "SpecOpsVest_Skin",
+  "role": "Skin",
+  "attach": "UpperTorso",
+  "tris": 1044,
+  "offset": [
+   0.0,
+   -0.017,
+   -0.005
+  ],
+  "size": [
+   1.91,
+   1.747,
+   1.538
+  ],
+  "ok": true
+ },
+ {
+  "item": "SpecOpsVest",
+  "kind": "Vest",
+  "mesh": "SpecOpsVest_Dark",
+  "role": "Dark",
+  "attach": "UpperTorso",
+  "tris": 1352,
+  "offset": [
+   0.0,
+   0.215,
+   -0.003
+  ],
+  "size": [
+   2.072,
+   1.91,
+   1.502
+  ],
+  "ok": true
+ }
+]

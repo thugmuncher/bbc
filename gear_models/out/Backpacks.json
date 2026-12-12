@@ -1,0 +1,401 @@
+[
+ {
+  "item": "SchoolBag",
+  "kind": "Backpack",
+  "mesh": "SchoolBag_Skin",
+  "role": "Skin",
+  "attach": "UpperTorso",
+  "tris": 192,
+  "offset": [
+   0.0,
+   -0.1,
+   0.849
+  ],
+  "size": [
+   1.35,
+   1.5,
+   0.578
+  ],
+  "ok": true
+ },
+ {
+  "item": "SchoolBag",
+  "kind": "Backpack",
+  "mesh": "SchoolBag_Dark",
+  "role": "Dark",
+  "attach": "UpperTorso",
+  "tris": 168,
+  "offset": [
+   0.0,
+   0.282,
+   0.875
+  ],
+  "size": [
+   0.9,
+   0.965,
+   0.55
+  ],
+  "ok": true
+ },
+ {
+  "item": "SchoolBag",
+  "kind": "Backpack",
+  "mesh": "SchoolBag_Straps",
+  "role": "Dark",
+  "attach": "UpperTorso",
+  "tris": 276,
+  "offset": [
+   0.0,
+   0.371,
+   0.039
+  ],
+  "size": [
+   1.72,
+   0.942,
+   1.151
+  ],
+  "ok": true
+ },
+ {
+  "item": "DuffleBag",
+  "kind": "Backpack",
+  "mesh": "DuffleBag_Skin",
+  "role": "Skin",
+  "attach": "UpperTorso",
+  "tris": 92,
+  "offset": [
+   0.0,
+   -0.48,
+   0.94
+  ],
+  "size": [
+   1.9,
+   0.734,
+   0.734
+  ],
+  "ok": true
+ },
+ {
+  "item": "DuffleBag",
+  "kind": "Backpack",
+  "mesh": "DuffleBag_Dark",
+  "role": "Dark",
+  "attach": "UpperTorso",
+  "tris": 178,
+  "offset": [
+   0.0,
+   -0.397,
+   0.94
+  ],
+  "size": [
+   1.5,
+   0.924,
+   0.757
+  ],
+  "ok": true
+ },
+ {
+  "item": "DuffleBag",
+  "kind": "Backpack",
+  "mesh": "DuffleBag_Straps",
+  "role": "Dark",
+  "attach": "UpperTorso",
+  "tris": 54,
+  "offset": [
+   -0.03,
+   0.087,
+   -0.0
+  ],
+  "size": [
+   1.787,
+   1.521,
+   1.068
+  ],
+  "ok": true
+ },
+ {
+  "item": "HikingBag",
+  "kind": "Backpack",
+  "mesh": "HikingBag_Skin",
+  "role": "Skin",
+  "attach": "UpperTorso",
+  "tris": 294,
+  "offset": [
+   0.0,
+   0.015,
+   0.929
+  ],
+  "size": [
+   1.78,
+   1.65,
+   0.738
+  ],
+  "ok": true
+ },
+ {
+  "item": "HikingBag",
+  "kind": "Backpack",
+  "mesh": "HikingBag_Bedroll",
+  "role": "Bedroll",
+  "attach": "UpperTorso",
+  "tris": 76,
+  "offset": [
+   0.0,
+   -1.01,
+   0.86
+  ],
+  "size": [
+   1.45,
+   0.375,
+   0.375
+  ],
+  "ok": true
+ },
+ {
+  "item": "HikingBag",
+  "kind": "Backpack",
+  "mesh": "HikingBag_Dark",
+  "role": "Dark",
+  "attach": "UpperTorso",
+  "tris": 284,
+  "offset": [
+   0.0,
+   -0.132,
+   0.917
+  ],
+  "size": [
+   0.91,
+   2.155,
+   0.554
+  ],
+  "ok": true
+ },
+ {
+  "item": "HikingBag",
+  "kind": "Backpack",
+  "mesh": "HikingBag_Straps",
+  "role": "Dark",
+  "attach": "UpperTorso",
+  "tris": 294,
+  "offset": [
+   0.0,
+   0.371,
+   0.039
+  ],
+  "size": [
+   1.72,
+   0.942,
+   1.151
+  ],
+  "ok": true
+ },
+ {
+  "item": "AssaultBag",
+  "kind": "Backpack",
+  "mesh": "AssaultBag_Skin",
+  "role": "Skin",
+  "attach": "UpperTorso",
+  "tris": 190,
+  "offset": [
+   0.0,
+   -0.05,
+   0.852
+  ],
+  "size": [
+   1.3,
+   1.45,
+   0.583
+  ],
+  "ok": true
+ },
+ {
+  "item": "AssaultBag",
+  "kind": "Backpack",
+  "mesh": "AssaultBag_Dark",
+  "role": "Dark",
+  "attach": "UpperTorso",
+  "tris": 312,
+  "offset": [
+   0.0,
+   0.135,
+   0.868
+  ],
+  "size": [
+   1.34,
+   1.33,
+   0.577
+  ],
+  "ok": true
+ },
+ {
+  "item": "AssaultBag",
+  "kind": "Backpack",
+  "mesh": "AssaultBag_Straps",
+  "role": "Dark",
+  "attach": "UpperTorso",
+  "tris": 294,
+  "offset": [
+   0.0,
+   0.371,
+   0.039
+  ],
+  "size": [
+   1.72,
+   0.942,
+   1.151
+  ],
+  "ok": true
+ },
+ {
+  "item": "ALICEPack",
+  "kind": "Backpack",
+  "mesh": "ALICEPack_Skin",
+  "role": "Skin",
+  "attach": "UpperTorso",
+  "tris": 404,
+  "offset": [
+   0.0,
+   -0.133,
+   0.952
+  ],
+  "size": [
+   1.58,
+   1.345,
+   0.783
+  ],
+  "ok": true
+ },
+ {
+  "item": "ALICEPack",
+  "kind": "Backpack",
+  "mesh": "ALICEPack_Dark",
+  "role": "Dark",
+  "attach": "UpperTorso",
+  "tris": 306,
+  "offset": [
+   0.0,
+   0.24,
+   1.032
+  ],
+  "size": [
+   1.05,
+   1.399,
+   0.643
+  ],
+  "ok": true
+ },
+ {
+  "item": "ALICEPack",
+  "kind": "Backpack",
+  "mesh": "ALICEPack_Metal",
+  "role": "Metal",
+  "attach": "UpperTorso",
+  "tris": 80,
+  "offset": [
+   0.0,
+   -0.17,
+   0.61
+  ],
+  "size": [
+   1.66,
+   1.58,
+   0.058
+  ],
+  "ok": true
+ },
+ {
+  "item": "ALICEPack",
+  "kind": "Backpack",
+  "mesh": "ALICEPack_Bedroll",
+  "role": "Bedroll",
+  "attach": "UpperTorso",
+  "tris": 76,
+  "offset": [
+   0.0,
+   0.73,
+   0.92
+  ],
+  "size": [
+   1.5,
+   0.395,
+   0.395
+  ],
+  "ok": true
+ },
+ {
+  "item": "ALICEPack",
+  "kind": "Backpack",
+  "mesh": "ALICEPack_Straps",
+  "role": "Dark",
+  "attach": "UpperTorso",
+  "tris": 294,
+  "offset": [
+   0.0,
+   0.371,
+   0.039
+  ],
+  "size": [
+   1.72,
+   0.942,
+   1.151
+  ],
+  "ok": true
+ },
+ {
+  "item": "Rucksack",
+  "kind": "Backpack",
+  "mesh": "Rucksack_Skin",
+  "role": "Skin",
+  "attach": "UpperTorso",
+  "tris": 294,
+  "offset": [
+   0.0,
+   -0.055,
+   0.997
+  ],
+  "size": [
+   1.98,
+   1.79,
+   0.873
+  ],
+  "ok": true
+ },
+ {
+  "item": "Rucksack",
+  "kind": "Backpack",
+  "mesh": "Rucksack_Dark",
+  "role": "Dark",
+  "attach": "UpperTorso",
+  "tris": 358,
+  "offset": [
+   0.0,
+   0.087,
+   1.054
+  ],
+  "size": [
+   1.0,
+   1.715,
+   0.789
+  ],
+  "ok": true
+ },
+ {
+  "item": "Rucksack",
+  "kind": "Backpack",
+  "mesh": "Rucksack_Straps",
+  "role": "Dark",
+  "attach": "UpperTorso",
+  "tris": 294,
+  "offset": [
+   0.0,
+   0.371,
+   0.039
+  ],
+  "size": [
+   1.8,
+   0.942,
+   1.151
+  ],
+  "ok": true
+ }
+]
