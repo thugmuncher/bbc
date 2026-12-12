@@ -43,7 +43,9 @@ zombies, hunger, sickness and the cold. When you die you drop everything.
 
 ## Build plan
 1. **Core mechanics** ✅ + healing animations ✅: grid inventory, looting, survival stats, death drops, saving, logout body, lighting, test map
-2. **Guns & melee**: knife, axe, pistol, shotgun, AK-style rifle, bolt-action sniper, ammo types, first-person viewmodels, recoil, bullet drop
-3. Zombies (AI, immunity damage, loot drops)
-4. Real maps: Desert first, then Snowy Island (Blender props and buildings)
-5. Airdrops, campfires you can build, map-select menu, attachments
+2. **Stances, lean, death screen** ✅
+3. **Guns & melee** ✅: 5 guns + 2 melee, magazines, armor, attachment screen, 3D scopes, grips, suppressors, recoil, bullet drop, hitmarkers
+   - Still needed: gunshot sounds (asset ids), real Blender gun models, Animation Editor animations to replace the built-in ones
+4. Zombies (AI, immunity damage, loot drops)
+5. Real maps: Desert first, then Snowy Island (Blender props and buildings)
+6. Airdrops, campfires you can build, map-select menu
