@@ -126,6 +126,14 @@ Config.WeaponSounds = {
 	BoltRifle = "",
 }
 
+-- Day / night. Nights are truly dark: bring a flashlight or night vision.
+Config.DayNight = {
+	Enabled = true,
+	DayMinutes = 40, -- real minutes from 06:00 to 18:00
+	NightMinutes = 15, -- real minutes from 18:00 to 06:00
+	StartTime = 9, -- clock time when a server starts
+}
+
 -- Camo pattern images. Upload each PNG from assets/camo/ (Creator Hub >
 -- Decals or Images) and paste its id here, e.g. DesertCamo = "1234567".
 -- Empty = the item shows the pattern's base colour instead.

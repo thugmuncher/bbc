@@ -4,6 +4,10 @@
 -- Tweak the numbers per map below.
 
 local Lighting = game:GetService("Lighting")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+
+local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
 
 local LightingSetup = {}
 
@@ -60,6 +64,17 @@ local PRESETS: { [string]: Preset } = {
 	},
 }
 
+-- Night: truly dark. Moonlight only; you need a flashlight or night vision.
+local NIGHT = {
+	brightness = 0.12,
+	ambient = Color3.fromRGB(5, 6, 9),
+	outdoorAmbient = Color3.fromRGB(14, 17, 26),
+	exposure = -0.35,
+	atmColor = Color3.fromRGB(26, 30, 40),
+	atmDecay = Color3.fromRGB(14, 16, 22),
+	grade = { brightness = -0.02, contrast = 0.1, saturation = -0.55, tint = Color3.fromRGB(200, 212, 255) },
+}
+
 local function get<T>(className: string, name: string): T
 	local existing = Lighting:FindFirstChild(name)
 	if existing and existing.ClassName == className then
@@ -109,6 +124,57 @@ function LightingSetup.apply(mapName: string)
 	local rays = get("SunRaysEffect", "MapSunRays") :: SunRaysEffect
 	rays.Intensity = p.sunRays
 	rays.Spread = 0.6
+
+	LightingSetup.startCycle(p, atm, cc, rays)
+end
+
+-- 0 at night .. 1 in full day, with soft dawn and dusk.
+local function daylight(clock: number): number
+	local function smooth(a: number, b: number, x: number): number
+		local t = math.clamp((x - a) / (b - a), 0, 1)
+		return t * t * (3 - 2 * t)
+	end
+	return smooth(5.3, 7.2, clock) * (1 - smooth(17.3, 19.2, clock))
+end
+LightingSetup.daylight = daylight
+
+-- Day / night cycle: Config.DayNight.DayMinutes of daylight (06:00-18:00),
+-- NightMinutes of night (18:00-06:00). Sets workspace attribute Night.
+function LightingSetup.startCycle(p: Preset, atm: Atmosphere, cc: ColorCorrectionEffect, rays: SunRaysEffect)
+	local cfg = Config.DayNight
+	if not cfg.Enabled then
+		return
+	end
+	local clock = cfg.StartTime
+	local acc = 0
+	local function apply()
+		local d = daylight(clock)
+		Lighting.ClockTime = clock
+		Lighting.Brightness = NIGHT.brightness + (p.brightness - NIGHT.brightness) * d
+		Lighting.Ambient = NIGHT.ambient:Lerp(p.ambient, d)
+		Lighting.OutdoorAmbient = NIGHT.outdoorAmbient:Lerp(p.outdoorAmbient, d)
+		Lighting.ExposureCompensation = NIGHT.exposure + (p.exposure - NIGHT.exposure) * d
+		atm.Color = NIGHT.atmColor:Lerp(p.atmosphere.color, d)
+		atm.Decay = NIGHT.atmDecay:Lerp(p.atmosphere.decay, d)
+		atm.Glare = p.atmosphere.glare * d
+		cc.Brightness = NIGHT.grade.brightness + (p.grade.brightness - NIGHT.grade.brightness) * d
+		cc.Contrast = NIGHT.grade.contrast + (p.grade.contrast - NIGHT.grade.contrast) * d
+		cc.Saturation = NIGHT.grade.saturation + (p.grade.saturation - NIGHT.grade.saturation) * d
+		cc.TintColor = NIGHT.grade.tint:Lerp(p.grade.tint, d)
+		rays.Intensity = p.sunRays * d
+		workspace:SetAttribute("Night", d < 0.35)
+	end
+	apply()
+	RunService.Heartbeat:Connect(function(dt: number)
+		local day = clock >= 6 and clock < 18
+		local hoursPerSecond = 12 / ((if day then cfg.DayMinutes else cfg.NightMinutes) * 60)
+		clock = (clock + dt * hoursPerSecond) % 24
+		acc += dt
+		if acc >= 0.5 then -- lighting changes replicate; don't spam them
+			acc = 0
+			apply()
+		end
+	end)
 end
 
 return LightingSetup
