@@ -1,0 +1,1432 @@
+[
+ {
+  "model": "Pistol",
+  "kind": "Gun",
+  "object": "Body",
+  "role": "Dark",
+  "tris": 314,
+  "position": [
+   0.0,
+   0.0,
+   -0.0
+  ],
+  "ok": true
+ },
+ {
+  "model": "Pistol",
+  "kind": "Gun",
+  "object": "Body_Metal",
+  "role": "Metal",
+  "tris": 188,
+  "position": [
+   0.0,
+   0.0,
+   -0.0
+  ],
+  "ok": true
+ },
+ {
+  "model": "Pistol",
+  "kind": "Gun",
+  "object": "Slide",
+  "role": "Metal",
+  "tris": 344,
+  "position": [
+   0.0,
+   0.257,
+   0.043
+  ],
+  "ok": true
+ },
+ {
+  "model": "Pistol",
+  "kind": "Gun",
+  "object": "Mag",
+  "role": "Metal",
+  "tris": 72,
+  "position": [
+   0.0,
+   0.157,
+   -0.05
+  ],
+  "ok": true
+ },
+ {
+  "model": "Pistol",
+  "kind": "Gun",
+  "object": "Muzzle_Att",
+  "role": "Attachment",
+  "tris": 0,
+  "position": [
+   0.0,
+   0.257,
+   -0.636
+  ],
+  "ok": true
+ },
+ {
+  "model": "Pistol",
+  "kind": "Gun",
+  "object": "Optic_Att",
+  "role": "Attachment",
+  "tris": 0,
+  "position": [
+   0.0,
+   0.332,
+   -0.079
+  ],
+  "ok": true
+ },
+ {
+  "model": "Pistol",
+  "kind": "Gun",
+  "object": "Mag_Att",
+  "role": "Attachment",
+  "tris": 0,
+  "position": [
+   0.0,
+   0.157,
+   -0.05
+  ],
+  "ok": true
+ },
+ {
+  "model": "Pistol",
+  "kind": "Gun",
+  "object": "Handle_Att",
+  "role": "Attachment",
+  "tris": 0,
+  "position": [
+   0.0,
+   0.0,
+   -0.0
+  ],
+  "ok": true
+ },
+ {
+  "model": "Pistol",
+  "kind": "Gun",
+  "object": "Tactical_Att",
+  "role": "Attachment",
+  "tris": 0,
+  "position": [
+   0.0,
+   0.159,
+   -0.475
+  ],
+  "ok": true
+ },
+ {
+  "model": "Shotgun",
+  "kind": "Gun",
+  "object": "Body",
+  "role": "Metal",
+  "tris": 836,
+  "position": [
+   0.0,
+   0.0,
+   -0.0
+  ],
+  "ok": true
+ },
+ {
+  "model": "Shotgun",
+  "kind": "Gun",
+  "object": "Body_Dark",
+  "role": "Dark",
+  "tris": 150,
+  "position": [
+   0.0,
+   0.0,
+   -0.0
+  ],
+  "ok": true
+ },
+ {
+  "model": "Shotgun",
+  "kind": "Gun",
+  "object": "Body_Rubber",
+  "role": "Rubber",
+  "tris": 36,
+  "position": [
+   0.0,
+   0.0,
+   -0.0
+  ],
+  "ok": true
+ },
+ {
+  "model": "Shotgun",
+  "kind": "Gun",
+  "object": "Pump",
+  "role": "Dark",
+  "tris": 892,
+  "position": [
+   0.0,
+   0.132,
+   -1.632
+  ],
+  "ok": true
+ },
+ {
+  "model": "Shotgun",
+  "kind": "Gun",
+  "object": "Muzzle_Att",
+  "role": "Attachment",
+  "tris": 0,
+  "position": [
+   0.0,
+   0.229,
+   -2.614
+  ],
+  "ok": true
+ },
+ {
+  "model": "Shotgun",
+  "kind": "Gun",
+  "object": "Optic_Att",
+  "role": "Attachment",
+  "tris": 0,
+  "position": [
+   0.0,
+   0.312,
+   -0.543
+  ],
+  "ok": true
+ },
+ {
+  "model": "Shotgun",
+  "kind": "Gun",
+  "object": "Grip_Att",
+  "role": "Attachment",
+  "tris": 0,
+  "position": [
+   0.0,
+   0.037,
+   -1.632
+  ],
+  "ok": true
+ },
+ {
+  "model": "Shotgun",
+  "kind": "Gun",
+  "object": "Mag_Att",
+  "role": "Attachment",
+  "tris": 0,
+  "position": [
+   0.0,
+   0.082,
+   -0.525
+  ],
+  "ok": true
+ },
+ {
+  "model": "Shotgun",
+  "kind": "Gun",
+  "object": "Handle_Att",
+  "role": "Attachment",
+  "tris": 0,
+  "position": [
+   0.0,
+   0.0,
+   -0.0
+  ],
+  "ok": true
+ },
+ {
+  "model": "Shotgun",
+  "kind": "Gun",
+  "object": "Tactical_Att",
+  "role": "Attachment",
+  "tris": 0,
+  "position": [
+   0.054,
+   0.132,
+   -2.293
+  ],
+  "ok": true
+ },
+ {
+  "model": "AKRifle",
+  "kind": "Gun",
+  "object": "Body",
+  "role": "Metal",
+  "tris": 1340,
+  "position": [
+   0.0,
+   0.0,
+   -0.0
+  ],
+  "ok": true
+ },
+ {
+  "model": "AKRifle",
+  "kind": "Gun",
+  "object": "Body_Wood",
+  "role": "Wood",
+  "tris": 158,
+  "position": [
+   0.0,
+   0.0,
+   -0.0
+  ],
+  "ok": true
+ },
+ {
+  "model": "AKRifle",
+  "kind": "Gun",
+  "object": "Body_Dark",
+  "role": "Dark",
+  "tris": 66,
+  "position": [
+   0.0,
+   0.0,
+   -0.0
+  ],
+  "ok": true
+ },
+ {
+  "model": "AKRifle",
+  "kind": "Gun",
+  "object": "Bolt",
+  "role": "Metal",
+  "tris": 72,
+  "position": [
+   0.0,
+   0.343,
+   -0.55
+  ],
+  "ok": true
+ },
+ {
+  "model": "AKRifle",
+  "kind": "Gun",
+  "object": "Mag",
+  "role": "Metal",
+  "tris": 300,
+  "position": [
+   0.0,
+   0.171,
+   -0.539
+  ],
+  "ok": true
+ },
+ {
+  "model": "AKRifle",
+  "kind": "Gun",
+  "object": "Muzzle_Att",
+  "role": "Attachment",
+  "tris": 0,
+  "position": [
+   0.0,
+   0.343,
+   -2.279
+  ],
+  "ok": true
+ },
+ {
+  "model": "AKRifle",
+  "kind": "Gun",
+  "object": "Optic_Att",
+  "role": "Attachment",
+  "tris": 0,
+  "position": [
+   0.0,
+   0.471,
+   -0.318
+  ],
+  "ok": true
+ },
+ {
+  "model": "AKRifle",
+  "kind": "Gun",
+  "object": "Grip_Att",
+  "role": "Attachment",
+  "tris": 0,
+  "position": [
+   0.0,
+   0.188,
+   -1.086
+  ],
+  "ok": true
+ },
+ {
+  "model": "AKRifle",
+  "kind": "Gun",
+  "object": "Mag_Att",
+  "role": "Attachment",
+  "tris": 0,
+  "position": [
+   0.0,
+   0.171,
+   -0.539
+  ],
+  "ok": true
+ },
+ {
+  "model": "AKRifle",
+  "kind": "Gun",
+  "object": "Handle_Att",
+  "role": "Attachment",
+  "tris": 0,
+  "position": [
+   0.0,
+   0.0,
+   -0.0
+  ],
+  "ok": true
+ },
+ {
+  "model": "AKRifle",
+  "kind": "Gun",
+  "object": "Tactical_Att",
+  "role": "Attachment",
+  "tris": 0,
+  "position": [
+   0.084,
+   0.275,
+   -1.121
+  ],
+  "ok": true
+ },
+ {
+  "model": "MarksmanRifle",
+  "kind": "Gun",
+  "object": "Body",
+  "role": "Metal",
+  "tris": 1402,
+  "position": [
+   0.0,
+   0.0,
+   -0.0
+  ],
+  "ok": true
+ },
+ {
+  "model": "MarksmanRifle",
+  "kind": "Gun",
+  "object": "Body_Dark",
+  "role": "Dark",
+  "tris": 454,
+  "position": [
+   0.0,
+   0.0,
+   -0.0
+  ],
+  "ok": true
+ },
+ {
+  "model": "MarksmanRifle",
+  "kind": "Gun",
+  "object": "Body_Rubber",
+  "role": "Rubber",
+  "tris": 36,
+  "position": [
+   0.0,
+   0.0,
+   -0.0
+  ],
+  "ok": true
+ },
+ {
+  "model": "MarksmanRifle",
+  "kind": "Gun",
+  "object": "Bolt",
+  "role": "Metal",
+  "tris": 24,
+  "position": [
+   0.0,
+   0.329,
+   -0.371
+  ],
+  "ok": true
+ },
+ {
+  "model": "MarksmanRifle",
+  "kind": "Gun",
+  "object": "Mag",
+  "role": "Metal",
+  "tris": 96,
+  "position": [
+   0.0,
+   0.143,
+   -0.561
+  ],
+  "ok": true
+ },
+ {
+  "model": "MarksmanRifle",
+  "kind": "Gun",
+  "object": "Muzzle_Att",
+  "role": "Attachment",
+  "tris": 0,
+  "position": [
+   0.0,
+   0.329,
+   -2.657
+  ],
+  "ok": true
+ },
+ {
+  "model": "MarksmanRifle",
+  "kind": "Gun",
+  "object": "Optic_Att",
+  "role": "Attachment",
+  "tris": 0,
+  "position": [
+   0.0,
+   0.445,
+   -0.336
+  ],
+  "ok": true
+ },
+ {
+  "model": "MarksmanRifle",
+  "kind": "Gun",
+  "object": "Grip_Att",
+  "role": "Attachment",
+  "tris": 0,
+  "position": [
+   0.0,
+   0.216,
+   -1.568
+  ],
+  "ok": true
+ },
+ {
+  "model": "MarksmanRifle",
+  "kind": "Gun",
+  "object": "Mag_Att",
+  "role": "Attachment",
+  "tris": 0,
+  "position": [
+   0.0,
+   0.143,
+   -0.561
+  ],
+  "ok": true
+ },
+ {
+  "model": "MarksmanRifle",
+  "kind": "Gun",
+  "object": "Handle_Att",
+  "role": "Attachment",
+  "tris": 0,
+  "position": [
+   0.0,
+   0.0,
+   -0.0
+  ],
+  "ok": true
+ },
+ {
+  "model": "MarksmanRifle",
+  "kind": "Gun",
+  "object": "Tactical_Att",
+  "role": "Attachment",
+  "tris": 0,
+  "position": [
+   0.098,
+   0.329,
+   -1.639
+  ],
+  "ok": true
+ },
+ {
+  "model": "BoltRifle",
+  "kind": "Gun",
+  "object": "Body",
+  "role": "Metal",
+  "tris": 768,
+  "position": [
+   0.0,
+   0.0,
+   -0.0
+  ],
+  "ok": true
+ },
+ {
+  "model": "BoltRifle",
+  "kind": "Gun",
+  "object": "Body_Dark",
+  "role": "Dark",
+  "tris": 352,
+  "position": [
+   0.0,
+   0.0,
+   -0.0
+  ],
+  "ok": true
+ },
+ {
+  "model": "BoltRifle",
+  "kind": "Gun",
+  "object": "Body_Rubber",
+  "role": "Rubber",
+  "tris": 36,
+  "position": [
+   0.0,
+   0.0,
+   -0.0
+  ],
+  "ok": true
+ },
+ {
+  "model": "BoltRifle",
+  "kind": "Gun",
+  "object": "Bolt",
+  "role": "Metal",
+  "tris": 180,
+  "position": [
+   0.0,
+   0.343,
+   0.114
+  ],
+  "ok": true
+ },
+ {
+  "model": "BoltRifle",
+  "kind": "Gun",
+  "object": "Mag",
+  "role": "Metal",
+  "tris": 72,
+  "position": [
+   0.0,
+   0.179,
+   -0.586
+  ],
+  "ok": true
+ },
+ {
+  "model": "BoltRifle",
+  "kind": "Gun",
+  "object": "Muzzle_Att",
+  "role": "Attachment",
+  "tris": 0,
+  "position": [
+   0.0,
+   0.343,
+   -3.0
+  ],
+  "ok": true
+ },
+ {
+  "model": "BoltRifle",
+  "kind": "Gun",
+  "object": "Optic_Att",
+  "role": "Attachment",
+  "tris": 0,
+  "position": [
+   0.0,
+   0.423,
+   -0.279
+  ],
+  "ok": true
+ },
+ {
+  "model": "BoltRifle",
+  "kind": "Gun",
+  "object": "Mag_Att",
+  "role": "Attachment",
+  "tris": 0,
+  "position": [
+   0.0,
+   0.179,
+   -0.586
+  ],
+  "ok": true
+ },
+ {
+  "model": "BoltRifle",
+  "kind": "Gun",
+  "object": "Handle_Att",
+  "role": "Attachment",
+  "tris": 0,
+  "position": [
+   0.0,
+   0.0,
+   -0.0
+  ],
+  "ok": true
+ },
+ {
+  "model": "PistolMag",
+  "kind": "Magazine",
+  "object": "PistolMag",
+  "role": "Metal",
+  "tris": 132,
+  "position": [
+   0.0,
+   0.0,
+   -0.0
+  ],
+  "ok": true
+ },
+ {
+  "model": "PistolMag",
+  "kind": "Magazine",
+  "object": "PistolMag_Round",
+  "role": "Brass",
+  "tris": 60,
+  "position": [
+   0.0,
+   0.0,
+   -0.0
+  ],
+  "ok": true
+ },
+ {
+  "model": "AKMag",
+  "kind": "Magazine",
+  "object": "AKMag",
+  "role": "Metal",
+  "tris": 300,
+  "position": [
+   0.0,
+   0.0,
+   -0.0
+  ],
+  "ok": true
+ },
+ {
+  "model": "AKMag",
+  "kind": "Magazine",
+  "object": "AKMag_Round",
+  "role": "Brass",
+  "tris": 60,
+  "position": [
+   0.0,
+   0.0,
+   -0.0
+  ],
+  "ok": true
+ },
+ {
+  "model": "DMRMag",
+  "kind": "Magazine",
+  "object": "DMRMag",
+  "role": "Metal",
+  "tris": 96,
+  "position": [
+   0.0,
+   0.0,
+   -0.0
+  ],
+  "ok": true
+ },
+ {
+  "model": "DMRMag",
+  "kind": "Magazine",
+  "object": "DMRMag_Round",
+  "role": "Brass",
+  "tris": 60,
+  "position": [
+   0.0,
+   0.0,
+   -0.0
+  ],
+  "ok": true
+ },
+ {
+  "model": "SniperMag",
+  "kind": "Magazine",
+  "object": "SniperMag",
+  "role": "Metal",
+  "tris": 72,
+  "position": [
+   0.0,
+   0.0,
+   -0.0
+  ],
+  "ok": true
+ },
+ {
+  "model": "SniperMag",
+  "kind": "Magazine",
+  "object": "SniperMag_Round",
+  "role": "Brass",
+  "tris": 60,
+  "position": [
+   0.0,
+   0.0,
+   -0.0
+  ],
+  "ok": true
+ },
+ {
+  "model": "CombatOptic",
+  "kind": "Attachment",
+  "object": "CombatOptic",
+  "role": "Dark",
+  "tris": 372,
+  "position": [
+   0.0,
+   0.0,
+   -0.0
+  ],
+  "ok": true
+ },
+ {
+  "model": "CombatOptic",
+  "kind": "Attachment",
+  "object": "CombatOptic_Glass",
+  "role": "Glass",
+  "tris": 72,
+  "position": [
+   0.0,
+   0.0,
+   -0.0
+  ],
+  "ok": true
+ },
+ {
+  "model": "Holographic",
+  "kind": "Attachment",
+  "object": "Holographic",
+  "role": "Dark",
+  "tris": 404,
+  "position": [
+   0.0,
+   0.0,
+   -0.0
+  ],
+  "ok": true
+ },
+ {
+  "model": "Holographic",
+  "kind": "Attachment",
+  "object": "Holographic_Glass",
+  "role": "Glass",
+  "tris": 12,
+  "position": [
+   0.0,
+   0.0,
+   -0.0
+  ],
+  "ok": true
+ },
+ {
+  "model": "ACOG",
+  "kind": "Attachment",
+  "object": "ACOG",
+  "role": "Dark",
+  "tris": 496,
+  "position": [
+   0.0,
+   0.0,
+   -0.0
+  ],
+  "ok": true
+ },
+ {
+  "model": "ACOG",
+  "kind": "Attachment",
+  "object": "ACOG_Glass",
+  "role": "Glass",
+  "tris": 72,
+  "position": [
+   0.0,
+   0.0,
+   -0.0
+  ],
+  "ok": true
+ },
+ {
+  "model": "ACOGHybrid",
+  "kind": "Attachment",
+  "object": "ACOGHybrid",
+  "role": "Dark",
+  "tris": 716,
+  "position": [
+   0.0,
+   0.0,
+   -0.0
+  ],
+  "ok": true
+ },
+ {
+  "model": "ACOGHybrid",
+  "kind": "Attachment",
+  "object": "ACOGHybrid_Glass",
+  "role": "Glass",
+  "tris": 84,
+  "position": [
+   0.0,
+   0.0,
+   -0.0
+  ],
+  "ok": true
+ },
+ {
+  "model": "PSO1",
+  "kind": "Attachment",
+  "object": "PSO1",
+  "role": "Dark",
+  "tris": 476,
+  "position": [
+   0.0,
+   0.0,
+   -0.0
+  ],
+  "ok": true
+ },
+ {
+  "model": "PSO1",
+  "kind": "Attachment",
+  "object": "PSO1_Rubber",
+  "role": "Rubber",
+  "tris": 92,
+  "position": [
+   0.0,
+   0.0,
+   -0.0
+  ],
+  "ok": true
+ },
+ {
+  "model": "PSO1",
+  "kind": "Attachment",
+  "object": "PSO1_Glass",
+  "role": "Glass",
+  "tris": 72,
+  "position": [
+   0.0,
+   0.0,
+   -0.0
+  ],
+  "ok": true
+ },
+ {
+  "model": "BlueSteel",
+  "kind": "Attachment",
+  "object": "BlueSteel",
+  "role": "Dark",
+  "tris": 1080,
+  "position": [
+   0.0,
+   0.0,
+   -0.0
+  ],
+  "ok": true
+ },
+ {
+  "model": "BlueSteel",
+  "kind": "Attachment",
+  "object": "BlueSteel_Glass",
+  "role": "Glass",
+  "tris": 72,
+  "position": [
+   0.0,
+   0.0,
+   -0.0
+  ],
+  "ok": true
+ },
+ {
+  "model": "VerticalGrip",
+  "kind": "Attachment",
+  "object": "VerticalGrip",
+  "role": "Dark",
+  "tris": 536,
+  "position": [
+   0.0,
+   0.0,
+   -0.0
+  ],
+  "ok": true
+ },
+ {
+  "model": "HorizontalGrip",
+  "kind": "Attachment",
+  "object": "HorizontalGrip",
+  "role": "Dark",
+  "tris": 212,
+  "position": [
+   0.0,
+   0.0,
+   -0.0
+  ],
+  "ok": true
+ },
+ {
+  "model": "MobilityGrip",
+  "kind": "Attachment",
+  "object": "MobilityGrip",
+  "role": "Dark",
+  "tris": 174,
+  "position": [
+   0.0,
+   0.0,
+   -0.0
+  ],
+  "ok": true
+ },
+ {
+  "model": "Suppressor",
+  "kind": "Attachment",
+  "object": "Suppressor",
+  "role": "Dark",
+  "tris": 440,
+  "position": [
+   0.0,
+   0.0,
+   -0.0
+  ],
+  "ok": true
+ },
+ {
+  "model": "Suppressor",
+  "kind": "Attachment",
+  "object": "Suppressor_Bore",
+  "role": "Rubber",
+  "tris": 28,
+  "position": [
+   0.0,
+   0.0,
+   -0.0
+  ],
+  "ok": true
+ },
+ {
+  "model": "SpecializedSuppressor",
+  "kind": "Attachment",
+  "object": "SpecializedSuppressor",
+  "role": "Dark",
+  "tris": 828,
+  "position": [
+   0.0,
+   0.0,
+   -0.0
+  ],
+  "ok": true
+ },
+ {
+  "model": "SpecializedSuppressor",
+  "kind": "Attachment",
+  "object": "SpecializedSuppressor_Bore",
+  "role": "Rubber",
+  "tris": 148,
+  "position": [
+   0.0,
+   0.0,
+   -0.0
+  ],
+  "ok": true
+ },
+ {
+  "model": "Laser",
+  "kind": "Attachment",
+  "object": "Laser",
+  "role": "Dark",
+  "tris": 308,
+  "position": [
+   0.0,
+   0.0,
+   -0.0
+  ],
+  "ok": true
+ },
+ {
+  "model": "Laser",
+  "kind": "Attachment",
+  "object": "Laser_Rubber",
+  "role": "Rubber",
+  "tris": 36,
+  "position": [
+   0.0,
+   0.0,
+   -0.0
+  ],
+  "ok": true
+ },
+ {
+  "model": "Laser",
+  "kind": "Attachment",
+  "object": "Laser_Lens",
+  "role": "Lens",
+  "tris": 36,
+  "position": [
+   0.0,
+   0.0,
+   -0.0
+  ],
+  "ok": true
+ },
+ {
+  "model": "TacticalLight",
+  "kind": "Attachment",
+  "object": "TacticalLight",
+  "role": "Dark",
+  "tris": 632,
+  "position": [
+   0.0,
+   0.0,
+   -0.0
+  ],
+  "ok": true
+ },
+ {
+  "model": "TacticalLight",
+  "kind": "Attachment",
+  "object": "TacticalLight_Rubber",
+  "role": "Rubber",
+  "tris": 44,
+  "position": [
+   0.0,
+   0.0,
+   -0.0
+  ],
+  "ok": true
+ },
+ {
+  "model": "TacticalLight",
+  "kind": "Attachment",
+  "object": "TacticalLight_Glass",
+  "role": "Glass",
+  "tris": 36,
+  "position": [
+   0.0,
+   0.0,
+   -0.0
+  ],
+  "ok": true
+ },
+ {
+  "model": "LaserLight",
+  "kind": "Attachment",
+  "object": "LaserLight",
+  "role": "Dark",
+  "tris": 400,
+  "position": [
+   0.0,
+   0.0,
+   -0.0
+  ],
+  "ok": true
+ },
+ {
+  "model": "LaserLight",
+  "kind": "Attachment",
+  "object": "LaserLight_Rubber",
+  "role": "Rubber",
+  "tris": 72,
+  "position": [
+   0.0,
+   0.0,
+   -0.0
+  ],
+  "ok": true
+ },
+ {
+  "model": "LaserLight",
+  "kind": "Attachment",
+  "object": "LaserLight_Glass",
+  "role": "Glass",
+  "tris": 36,
+  "position": [
+   0.0,
+   0.0,
+   -0.0
+  ],
+  "ok": true
+ },
+ {
+  "model": "LaserLight",
+  "kind": "Attachment",
+  "object": "LaserLight_Lens",
+  "role": "Lens",
+  "tris": 36,
+  "position": [
+   0.0,
+   0.0,
+   -0.0
+  ],
+  "ok": true
+ },
+ {
+  "model": "Knife",
+  "kind": "Melee",
+  "object": "Body",
+  "role": "Metal",
+  "tris": 236,
+  "position": [
+   0.0,
+   0.0,
+   -0.0
+  ],
+  "ok": true
+ },
+ {
+  "model": "Knife",
+  "kind": "Melee",
+  "object": "Body_Dark",
+  "role": "Dark",
+  "tris": 196,
+  "position": [
+   0.0,
+   0.0,
+   -0.0
+  ],
+  "ok": true
+ },
+ {
+  "model": "Knife",
+  "kind": "Melee",
+  "object": "Handle_Att",
+  "role": "Attachment",
+  "tris": 0,
+  "position": [
+   0.0,
+   0.0,
+   -0.0
+  ],
+  "ok": true
+ },
+ {
+  "model": "Axe",
+  "kind": "Melee",
+  "object": "Body",
+  "role": "Wood",
+  "tris": 76,
+  "position": [
+   0.0,
+   0.0,
+   -0.0
+  ],
+  "ok": true
+ },
+ {
+  "model": "Axe",
+  "kind": "Melee",
+  "object": "Body_Rubber",
+  "role": "Rubber",
+  "tris": 84,
+  "position": [
+   0.0,
+   0.0,
+   -0.0
+  ],
+  "ok": true
+ },
+ {
+  "model": "Axe",
+  "kind": "Melee",
+  "object": "Body_Metal",
+  "role": "Paint",
+  "tris": 114,
+  "position": [
+   0.0,
+   0.0,
+   -0.0
+  ],
+  "ok": true
+ },
+ {
+  "model": "Axe",
+  "kind": "Melee",
+  "object": "Body_Edge",
+  "role": "Metal",
+  "tris": 56,
+  "position": [
+   0.0,
+   0.0,
+   -0.0
+  ],
+  "ok": true
+ },
+ {
+  "model": "Axe",
+  "kind": "Melee",
+  "object": "Handle_Att",
+  "role": "Attachment",
+  "tris": 0,
+  "position": [
+   0.0,
+   0.0,
+   -0.0
+  ],
+  "ok": true
+ },
+ {
+  "model": "FragGrenade",
+  "kind": "Other",
+  "object": "FragGrenade",
+  "role": "Skin",
+  "tris": 404,
+  "position": [
+   0.0,
+   0.0,
+   -0.0
+  ],
+  "ok": true
+ },
+ {
+  "model": "FragGrenade",
+  "kind": "Other",
+  "object": "FragGrenade_Metal",
+  "role": "Metal",
+  "tris": 270,
+  "position": [
+   0.0,
+   0.0,
+   -0.0
+  ],
+  "ok": true
+ },
+ {
+  "model": "Flashlight",
+  "kind": "Other",
+  "object": "Flashlight",
+  "role": "Dark",
+  "tris": 508,
+  "position": [
+   0.0,
+   0.0,
+   -0.0
+  ],
+  "ok": true
+ },
+ {
+  "model": "Flashlight",
+  "kind": "Other",
+  "object": "Flashlight_Rubber",
+  "role": "Rubber",
+  "tris": 88,
+  "position": [
+   0.0,
+   0.0,
+   -0.0
+  ],
+  "ok": true
+ },
+ {
+  "model": "Flashlight",
+  "kind": "Other",
+  "object": "Flashlight_Metal",
+  "role": "Metal",
+  "tris": 56,
+  "position": [
+   0.0,
+   0.0,
+   -0.0
+  ],
+  "ok": true
+ },
+ {
+  "model": "Flashlight",
+  "kind": "Other",
+  "object": "Flashlight_Glass",
+  "role": "Glass",
+  "tris": 36,
+  "position": [
+   0.0,
+   0.0,
+   -0.0
+  ],
+  "ok": true
+ },
+ {
+  "model": "NightVision",
+  "kind": "Other",
+  "object": "NightVision",
+  "role": "Dark",
+  "tris": 142,
+  "position": [
+   0.0,
+   0.0,
+   -0.0
+  ],
+  "ok": true
+ },
+ {
+  "model": "NightVision",
+  "kind": "Other",
+  "object": "Goggles",
+  "role": "Dark",
+  "tris": 640,
+  "position": [
+   0.0,
+   -0.036,
+   -0.093
+  ],
+  "ok": true
+ },
+ {
+  "model": "NightVision",
+  "kind": "Other",
+  "object": "Goggles_Rubber",
+  "role": "Rubber",
+  "tris": 136,
+  "position": [
+   0.0,
+   -0.036,
+   -0.093
+  ],
+  "ok": true
+ },
+ {
+  "model": "NightVision",
+  "kind": "Other",
+  "object": "Goggles_Lens",
+  "role": "Lens",
+  "tris": 72,
+  "position": [
+   0.0,
+   -0.036,
+   -0.093
+  ],
+  "ok": true
+ },
+ {
+  "model": "NightVision",
+  "kind": "Other",
+  "object": "Hinge_Att",
+  "role": "Attachment",
+  "tris": 0,
+  "position": [
+   0.0,
+   -0.036,
+   -0.093
+  ],
+  "ok": true
+ },
+ {
+  "model": "Binoculars",
+  "kind": "Other",
+  "object": "Binoculars",
+  "role": "Dark",
+  "tris": 548,
+  "position": [
+   0.0,
+   0.0,
+   -0.0
+  ],
+  "ok": true
+ },
+ {
+  "model": "Binoculars",
+  "kind": "Other",
+  "object": "Binoculars_Rubber",
+  "role": "Rubber",
+  "tris": 368,
+  "position": [
+   0.0,
+   0.0,
+   -0.0
+  ],
+  "ok": true
+ },
+ {
+  "model": "Binoculars",
+  "kind": "Other",
+  "object": "Binoculars_Glass",
+  "role": "Glass",
+  "tris": 144,
+  "position": [
+   0.0,
+   0.0,
+   -0.0
+  ],
+  "ok": true
+ }
+]
