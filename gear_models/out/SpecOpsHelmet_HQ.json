@@ -1,0 +1,97 @@
+[
+ {
+  "item": "SpecOpsHelmet",
+  "kind": "Hat",
+  "mesh": "SpecOpsHelmet_Skin",
+  "role": "Skin",
+  "attach": "Head",
+  "tris": 1072,
+  "offset": [
+   0.0,
+   0.36,
+   0.053
+  ],
+  "size": [
+   1.399,
+   0.92,
+   1.645
+  ],
+  "ok": true
+ },
+ {
+  "item": "SpecOpsHelmet",
+  "kind": "Hat",
+  "mesh": "SpecOpsHelmet_Dark",
+  "role": "Dark",
+  "attach": "Head",
+  "tris": 1266,
+  "offset": [
+   0.057,
+   0.363,
+   0.028
+  ],
+  "size": [
+   1.572,
+   0.954,
+   1.714
+  ],
+  "ok": true
+ },
+ {
+  "item": "SpecOpsHelmet",
+  "kind": "Hat",
+  "mesh": "SpecOpsHelmet_Rails",
+  "role": "Dark",
+  "attach": "Head",
+  "tris": 692,
+  "offset": [
+   0.0,
+   0.5,
+   0.013
+  ],
+  "size": [
+   1.498,
+   0.4,
+   1.533
+  ],
+  "ok": true
+ },
+ {
+  "item": "SpecOpsHelmet",
+  "kind": "Hat",
+  "mesh": "SpecOpsHelmet_Headset",
+  "role": "Dark",
+  "attach": "Head",
+  "tris": 1372,
+  "offset": [
+   0.0,
+   0.062,
+   -0.055
+  ],
+  "size": [
+   1.632,
+   0.794,
+   1.528
+  ],
+  "ok": true
+ },
+ {
+  "item": "SpecOpsHelmet",
+  "kind": "Hat",
+  "mesh": "SpecOpsHelmet_ChinStrap",
+  "role": "Dark",
+  "attach": "Head",
+  "tris": 446,
+  "offset": [
+   0.0,
+   -0.153,
+   -0.006
+  ],
+  "size": [
+   1.248,
+   0.844,
+   1.312
+  ],
+  "ok": true
+ }
+]

@@ -173,14 +173,15 @@ def arc(a0, a1, step):
     return [a0 + (a1 - a0) * i / n for i in range(n + 1)]
 
 
-def lathe(fn, thetas, closed=False, pole=None):
-    """Revolve a profile [(r, z), ...] (may vary with angle) about the Z axis. Angle 0 = front (-Y), in degrees."""
+def lathe(fn, thetas, closed=False, pole=None, sy=1.0, caps=False):
+    """Revolve a profile [(r, z), ...] (may vary with angle) about the Z axis. Angle 0 = front (-Y), in degrees.
+    sy stretches front-to-back; caps closes both ends of an open arc."""
     verts, faces, m = [], [], len(thetas)
     for th in thetas:
         prof = fn(th) if callable(fn) else fn
         n = len(prof)
         s, c = math.sin(math.radians(th)), math.cos(math.radians(th))
-        verts += [Vector((r * s, -r * c, z)) for r, z in prof]
+        verts += [Vector((r * s, -r * c * sy, z)) for r, z in prof]
     for i in range(m if closed else m - 1):
         j = (i + 1) % m
         for k in range(n - 1):
@@ -189,7 +190,60 @@ def lathe(fn, thetas, closed=False, pole=None):
             faces.append([i * n + n - 1, j * n + n - 1, m * n])
     if pole is not None:
         verts.append(Vector((0, 0, pole)))
+    if caps and not closed:
+        faces.append(list(range(n)))
+        faces.append([(m - 1) * n + k for k in range(n)])
     return verts, faces, 42.0
+
+
+def tube(path, r, seg=6):
+    """Round tube along a polyline (cables, boom mics)."""
+    path = [Vector(p) for p in path]
+    verts, faces = [], []
+    for i, p in enumerate(path):
+        t = (path[min(i + 1, len(path) - 1)] - path[max(i - 1, 0)]).normalized()
+        u = Z.cross(t)
+        u = u.normalized() if u.length > 1e-4 else X.copy()
+        v = t.cross(u)
+        verts += [p + (u * math.cos(2 * math.pi * k / seg) + v * math.sin(2 * math.pi * k / seg)) * r for k in range(seg)]
+    for i in range(len(path) - 1):
+        for k in range(seg):
+            j = (k + 1) % seg
+            faces.append([i * seg + k, i * seg + j, (i + 1) * seg + j, (i + 1) * seg + k])
+    faces.append(list(range(seg)))
+    faces.append([(len(path) - 1) * seg + k for k in range(seg)])
+    return verts, faces, 70.0
+
+
+def cyl_strip(pts, w, r, t, sy=1.0):
+    """Flat strap lying on a cylinder of radius r. pts = [(angle_deg, z), ...]; w = width, t = thickness."""
+    fine = [pts[0]]
+    for (a0, z0), (a1, z1) in zip(pts, pts[1:]):   # resample so the strap hugs the curve
+        n = max(1, math.ceil(abs(a1 - a0) / 9))
+        fine += [(a0 + (a1 - a0) * k / n, z0 + (z1 - z0) * k / n) for k in range(1, n + 1)]
+    P = [Vector((math.radians(a) * r, z)) for a, z in fine]
+    verts, faces = [], []
+    def at(q, rr):
+        a = q.x / r
+        return Vector((rr * math.sin(a), -rr * math.cos(a) * sy, q.y))
+    for i, p in enumerate(P):
+        d = (P[min(i + 1, len(P) - 1)] - P[max(i - 1, 0)]).normalized()
+        n = Vector((-d.y, d.x)) * (w / 2)
+        verts += [at(p + n, r), at(p + n, r + t), at(p - n, r + t), at(p - n, r)]
+    for i in range(len(P) - 1):
+        a, b = i * 4, i * 4 + 4
+        for j in range(3):
+            faces.append([a + j, b + j, b + j + 1, a + j + 1])
+    faces.append([0, 1, 2, 3])
+    e = (len(P) - 1) * 4
+    faces.append([e, e + 1, e + 2, e + 3])
+    return verts, faces, 30.0
+
+
+def frame_at(theta):
+    """Slab frame facing outward from the Z axis at an angle (0 = front)."""
+    s, c = math.sin(math.radians(theta)), math.cos(math.radians(theta))
+    return dict(U=Vector((c, s, 0)), V=Z.copy(), N=Vector((s, -c, 0)))
 
 
 # ------------------------------------------------------------ item builder
@@ -337,10 +391,10 @@ def mannequin():
     return out
 
 
-def setup_render(res=640):
+def setup_render(res=640, samples=24):
     s = bpy.context.scene
     s.render.engine = 'CYCLES'
-    s.cycles.samples = 24
+    s.cycles.samples = samples
     s.cycles.use_denoising = True
     s.render.resolution_x = s.render.resolution_y = res
     s.view_settings.view_transform = 'Standard'
@@ -365,10 +419,12 @@ def setup_render(res=640):
     return cam, tgt
 
 
-def run(kind, items, render=True, look=(0, 0, 1.1), views=None):
+def run(kind, items, render=True, look=(0, 0, 1.1), views=None, res=640, samples=24, skin=None):
     """items: list of Item. Builds, checks, exports <kind>.fbx/.blend/.json and renders a contact sheet."""
     bpy.ops.wm.read_factory_settings(use_empty=True)
     mats = role_materials()
+    if skin:
+        mats['Skin'].node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (*skin, 1)
     built, rows = [], []
     for it in items:
         objs, r = it.build(mats)
@@ -390,10 +446,10 @@ def run(kind, items, render=True, look=(0, 0, 1.1), views=None):
     if not render:
         return rows
     from PIL import Image
-    cam, tgt = setup_render()
+    cam, tgt = setup_render(res, samples)
     tgt.location = look
     views = views or [("front", (-5.5, 7.5, 3.2)), ("back", (5.5, -7.5, 3.2))]
-    sheet = Image.new("RGB", (640 * len(items), 640 * len(views)))
+    sheet = Image.new("RGB", (res * len(views), res * len(items)))
     for i, (name, objs) in enumerate(built):
         for n2, o2 in built:
             for o in o2:
@@ -403,6 +459,6 @@ def run(kind, items, render=True, look=(0, 0, 1.1), views=None):
             p = os.path.join(out, "renders", f"{name}_{vn}.png")
             bpy.context.scene.render.filepath = p
             bpy.ops.render.render(write_still=True)
-            sheet.paste(Image.open(p).convert("RGB"), (640 * i, 640 * j))
+            sheet.paste(Image.open(p).convert("RGB"), (res * j, res * i))
     sheet.save(os.path.join(out, "renders", kind + "_sheet.png"))
     return rows
