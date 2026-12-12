@@ -1,4 +1,4 @@
-# Handoff: Uninfected
+# Handoff: Uninfected (formerly "Dust & Frost")
 
 Give this file to the next chat. It says what the project is, where things stand, and how to keep working.
 

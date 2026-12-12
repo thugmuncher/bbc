@@ -1,4 +1,4 @@
-# Game spec: Uninfected (PvP survival)
+# Game spec: Uninfected (PvP survival, formerly "Dust & Frost")
 
 ## Summary
 A first-person PvP survival game on Roblox. You spawn with almost nothing, loot towns
