@@ -1,6 +1,6 @@
 # Gear models: placement list
 
-Built by `hats.py`, `vests.py` and `backpacks.py` (shared code in `gearlib.py`). Files are in `out/`.
+Built by `hats.py` (helmets in `helmets_hq.py`), `vests.py` and `backpacks.py` (shared code in `gearlib.py`). Files are in `out/`.
 
 - Body: blocky R15, 1 unit = 1 stud. In the FBX the torso bottom is at Y=0: UpperTorso centre (0, 1.2, 0), Head centre (0, 2.6, 0).
 - Axes below are Roblox part space: X = character's right, Y = up, -Z = front.
@@ -15,18 +15,32 @@ Built by `hats.py`, `vests.py` and `backpacks.py` (shared code in `gearlib.py`).
 |---|---|---|---|---|---|---|
 | Shemagh | `Shemagh_Skin` | Skin | Head | 815 | 0.0, 0.035, -0.0 | 1.52, 1.27, 1.52 |
 | Beanie | `Beanie_Skin` | Skin | Head | 360 | 0.0, 0.32, -0.0 | 1.344, 0.72, 1.344 |
-| RiotHelmet | `RiotHelmet_Skin` | Skin | Head | 312 | 0.0, 0.29, -0.0 | 1.4, 0.82, 1.4 |
-| RiotHelmet | `RiotHelmet_Glass` | Glass | Head | 60 | 0.0, -0.1, -0.446 | 1.507, 0.72, 0.638 |
-| RiotHelmet | `RiotHelmet_Dark` | Dark | Head | 384 | 0.0, -0.12, 0.01 | 1.56, 0.9, 1.58 |
-| TacticalHelmet | `TacticalHelmet_Skin` | Skin | Head | 312 | 0.0, 0.3, -0.0 | 1.36, 0.8, 1.36 |
-| TacticalHelmet | `TacticalHelmet_Dark` | Dark | Head | 266 | 0.0, -0.035, -0.013 | 1.43, 1.07, 1.405 |
-| MilitaryHelmet | `MilitaryHelmet_Skin` | Skin | Head | 312 | 0.0, 0.28, -0.0 | 1.45, 0.84, 1.45 |
-| MilitaryHelmet | `MilitaryHelmet_Dark` | Dark | Head | 300 | 0.0, -0.115, -0.0 | 1.404, 0.91, 1.404 |
-| AssaultHelmet | `AssaultHelmet_Skin` | Skin | Head | 532 | 0.0, 0.15, -0.03 | 1.48, 1.1, 1.46 |
-| AssaultHelmet | `AssaultHelmet_Glass` | Glass | Head | 24 | 0.0, 0.06, -0.481 | 1.398, 0.18, 0.508 |
-| AssaultHelmet | `AssaultHelmet_Dark` | Dark | Head | 216 | 0.0, 0.008, -0.024 | 1.55, 0.615, 1.488 |
-| SpecOpsHelmet | `SpecOpsHelmet_Skin` | Skin | Head | 410 | 0.0, 0.31, 0.03 | 1.35, 0.78, 1.41 |
-| SpecOpsHelmet | `SpecOpsHelmet_Dark` | Dark | Head | 580 | 0.016, 0.075, -0.049 | 1.533, 1.25, 1.322 |
+| RiotHelmet | `RiotHelmet_Skin` | Skin | Head | 912 | 0.0, 0.33, -0.0 | 1.42, 0.94, 1.534 |
+| RiotHelmet | `RiotHelmet_Dark` | Dark | Head | 1022 | 0.0, -0.043, -0.041 | 1.621, 0.925, 1.679 |
+| RiotHelmet | `RiotHelmet_Glass` | Glass | Head | 134 | 0.0, -0.11, -0.531 | 1.52, 0.74, 0.639 |
+| RiotHelmet | `RiotHelmet_Detail` | Dark | Head | 487 | 0.0, 0.035, 0.088 | 1.611, 1.11, 1.654 |
+| RiotHelmet | `RiotHelmet_ChinStrap` | Dark | Head | 320 | 0.0, -0.245, -0.164 | 1.248, 0.661, 0.996 |
+| TacticalHelmet | `TacticalHelmet_Skin` | Skin | Head | 912 | 0.0, 0.355, -0.0 | 1.4, 0.91, 1.526 |
+| TacticalHelmet | `TacticalHelmet_Dark` | Dark | Head | 586 | 0.0, 0.341, -0.0 | 1.46, 0.909, 1.591 |
+| TacticalHelmet | `TacticalHelmet_Detail` | Dark | Head | 652 | 0.0, 0.395, 0.029 | 1.509, 0.67, 1.487 |
+| TacticalHelmet | `TacticalHelmet_Goggles` | Dark | Head | 362 | 0.0, 0.385, -0.039 | 1.422, 0.23, 1.663 |
+| TacticalHelmet | `TacticalHelmet_Glass` | Glass | Head | 32 | 0.0, 0.385, -0.75 | 1.023, 0.15, 0.232 |
+| TacticalHelmet | `TacticalHelmet_ChinStrap` | Dark | Head | 458 | 0.0, -0.193, -0.006 | 1.248, 0.765, 1.312 |
+| MilitaryHelmet | `MilitaryHelmet_Skin` | Skin | Head | 1002 | 0.02, 0.315, 0.024 | 1.541, 0.97, 1.586 |
+| MilitaryHelmet | `MilitaryHelmet_Dark` | Dark | Head | 980 | 0.004, 0.118, 0.024 | 1.568, 0.604, 1.653 |
+| MilitaryHelmet | `MilitaryHelmet_Detail` | Dark | Head | 286 | 0.0, 0.18, 0.025 | 1.532, 0.64, 1.621 |
+| MilitaryHelmet | `MilitaryHelmet_ChinStrap` | Dark | Head | 458 | 0.0, -0.272, -0.006 | 1.248, 0.606, 1.312 |
+| AssaultHelmet | `AssaultHelmet_Skin` | Skin | Head | 1124 | 0.0, 0.325, -0.0 | 1.56, 0.99, 1.519 |
+| AssaultHelmet | `AssaultHelmet_Dark` | Dark | Head | 1420 | 0.0, 0.027, -0.026 | 1.59, 0.786, 1.636 |
+| AssaultHelmet | `AssaultHelmet_Visor` | Skin | Head | 184 | 0.0, -0.05, -0.577 | 1.416, 0.7, 0.505 |
+| AssaultHelmet | `AssaultHelmet_Glass` | Glass | Head | 24 | 0.0, 0.06, -0.643 | 1.225, 0.15, 0.334 |
+| AssaultHelmet | `AssaultHelmet_Detail` | Dark | Head | 390 | 0.01, 0.095, 0.03 | 1.546, 1.13, 1.601 |
+| AssaultHelmet | `AssaultHelmet_ChinStrap` | Dark | Head | 320 | 0.0, -0.268, -0.164 | 1.248, 0.615, 0.995 |
+| SpecOpsHelmet | `SpecOpsHelmet_Skin` | Skin | Head | 1072 | 0.0, 0.36, 0.053 | 1.399, 0.92, 1.645 |
+| SpecOpsHelmet | `SpecOpsHelmet_Dark` | Dark | Head | 1266 | 0.057, 0.363, 0.027 | 1.572, 0.954, 1.715 |
+| SpecOpsHelmet | `SpecOpsHelmet_Detail` | Dark | Head | 692 | 0.0, 0.48, 0.013 | 1.504, 0.44, 1.533 |
+| SpecOpsHelmet | `SpecOpsHelmet_Headset` | Dark | Head | 1372 | 0.0, 0.062, -0.055 | 1.632, 0.794, 1.528 |
+| SpecOpsHelmet | `SpecOpsHelmet_ChinStrap` | Dark | Head | 446 | 0.0, -0.147, -0.006 | 1.248, 0.856, 1.312 |
 | NVG_Down | `NVG_Down_Dark` | Dark | Head | 578 | 0.0, 0.303, -0.152 | 1.252, 0.661, 1.707 |
 | NVG_Down | `NVG_Down_Lens` | Lens | Head | 56 | 0.0, 0.06, -1.008 | 0.382, 0.132, 0.012 |
 | NVG_Up | `NVG_Up_Dark` | Dark | Head | 578 | 0.0, 0.394, -0.102 | 1.252, 0.478, 1.607 |

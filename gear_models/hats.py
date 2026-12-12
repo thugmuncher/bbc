@@ -2,6 +2,7 @@
 Run: python3 hats.py [--no-render]"""
 import sys
 from gearlib import *
+import helmets_hq as HQ
 
 FULL = list(range(0, 360, 15))
 hy = lambda p: Vector((0, p.y, p.z - 2.6))
@@ -46,84 +47,6 @@ def rails(I, R, z):
 
 def shroud(I, R, z=2.90):
     I.add(slab((0, -(R - .01), z), outline=rrect(.20, .17, .03, seg=1), depth=.045, c=.012, **FRONT), "Dark")
-
-
-def military():
-    """Full-cut ballistic helmet with cover band and chin strap."""
-    I = Item("MilitaryHelmet", "Hat", "Head")
-    rim = rimf(2.78, 2.50, 2.46)
-    shell(I, .69, rim, flare=.035)
-    band(I, .68, .702, 2.86, 2.94)
-    for a in (150, 210):  # cat-eye tabs on the band, rear
-        band(I, .70, .712, 2.865, 2.935, arc(a - 6, a + 6, 6), closed=False)
-    chin_strap(I, rim)
-    return I
-
-
-def tactical():
-    """Mid-cut helmet with side rails, NVG shroud and velcro."""
-    I = Item("TacticalHelmet", "Hat", "Head")
-    rim = rimf(2.80, 2.62, 2.50)
-    shell(I, .68, rim)
-    rails(I, .68, 2.70)
-    shroud(I, .68)
-    band(I, .675, .69, 2.72, 2.94, arc(150, 210, 15), closed=False)        # rear velcro
-    band(I, .60, .615, 3.06, 3.10, arc(-40, 40, 20), closed=False)          # top velcro strip (front)
-    chin_strap(I, rim)
-    return I
-
-
-def assault():
-    """Steel assault helmet, armoured visor down with a narrow glass slit."""
-    I = Item("AssaultHelmet", "Hat", "Head")
-    R = .70
-    rim = rimf(2.80, 2.42, 2.40)
-    shell(I, R, rim)
-    th = arc(-72, 72, 12)
-    I.add(lathe([(R + .01, 2.20), (R + .06, 2.20), (R + .06, 2.57), (R + .03, 2.57)], th), "Skin")
-    I.add(lathe([(R + .03, 2.75), (R + .06, 2.75), (R + .06, 2.90), (R + .01, 2.90)], th), "Skin")
-    I.add(lathe([(R + .035, 2.57), (R + .035, 2.75)], th), "Glass")
-    for z in (2.30, 2.44):  # breathing slots
-        band(I, R + .055, R + .068, z, z + .05, arc(-30, 30, 15), closed=False)
-    I.add(cyl((R + .045, 0, 2.84), X, .075, .06, seg=8, c=.012), "Dark", both=True)  # visor pivots
-    I.add(slab((R - .02, 0, 2.56), outline=rrect(.30, .30, .08, seg=1), depth=.06, c=.025, **RIGHT), "Skin", both=True)
-    band(I, R - .01, R + .02, 2.40, 2.48, arc(100, 260, 20), closed=False)  # rear edge trim
-    return I
-
-
-def riot():
-    """Police riot helmet: clear full-face visor and a neck guard."""
-    I = Item("RiotHelmet", "Hat", "Head")
-    R = .70
-    rim = rimf(2.84, 2.50, 2.48)
-    shell(I, R, rim)
-    I.add(lathe([(R + .03, 2.14), (R + .065, 2.14), (R + .065, 2.86), (R + .03, 2.86)], arc(-80, 80, 16)), "Glass")
-    band(I, R + .02, R + .08, 2.84, 2.93, arc(-86, 86, 14.33), closed=False)
-    I.add(cyl((R + .05, 0, 2.86), X, .07, .06, seg=8, c=.012), "Dark", both=True)
-    I.add(lathe([(R - .05, 2.50), (R - .02, 2.52), (R + .10, 2.12), (R + .07, 2.10)], arc(105, 255, 15)), "Dark")  # neck guard
-    chin_strap(I, rim)
-    return I
-
-
-def specops():
-    """High-cut helmet with rails, shroud, headset and boom mic, rear counterweight."""
-    I = Item("SpecOpsHelmet", "Hat", "Head")
-    R = .675
-    rim = rimf(2.83, 2.76, 2.52)
-    shell(I, R, rim)
-    rails(I, R, 2.80)
-    shroud(I, R, 2.93)
-    I.add(soft((.60, 0, 2.52), outline=rrect(.30, .38, .10), depth=.15, r=.06, steps=2, flat=.03, **RIGHT), "Dark", both=True)  # ear cups
-    I.add(lathe([(.60, 2.70), (.63, 2.70), (.63, 2.80), (.60, 2.80)], arc(84, 96, 6)), "Dark")  # cup arms
-    I.add(lathe([(.60, 2.70), (.63, 2.70), (.63, 2.80), (.60, 2.80)], arc(-96, -84, 6)), "Dark")
-    I.add(cyl((-.70, -.30, 2.42), Vector((.25, -1, 0)), .016, .56, seg=6, c=0), "Dark")   # boom mic
-    I.add(cyl((-.615, -.60, 2.42), Vector((.25, -1, 0)), .035, .09, seg=6, c=.01), "Dark")
-    I.add(soft((0, R - .03, 2.74), outline=rrect(.38, .22, .04), depth=.09, r=.04, steps=2, flat=.02, **BACK), "Skin")  # counterweight
-    band(I, .60, .612, 3.05, 3.09, arc(-45, 45, 22.5), closed=False)
-    band(I, .60, .612, 3.05, 3.09, arc(135, 225, 22.5), closed=False)
-    I.add(slab((.22, .30, 3.24), outline=rrect(.10, .14, .02, seg=1), depth=.06, c=.015, **TOP), "Dark")  # strobe
-    chin_strap(I, rim, cup=False)
-    return I
 
 
 def beanie():
@@ -176,5 +99,6 @@ def nvg(name, down):
 
 
 if __name__ == "__main__":
-    items = [shemagh(), beanie(), riot(), tactical(), military(), assault(), specops(), nvg("NVG_Down", True), nvg("NVG_Up", False)]
-    run("Hats", items, render="--no-render" not in sys.argv, look=(0, 0, 2.6), views=[("front", (-2.6, 4.6, 3.3)), ("back", (2.6, -4.6, 3.3))])
+    items = [shemagh(), beanie(), HQ.riot(), HQ.tactical(), HQ.military(), HQ.assault(), HQ.specops(), nvg("NVG_Down", True), nvg("NVG_Up", False)]
+    run("Hats", items, render="--no-render" not in sys.argv, look=(0, 0, 2.6), views=[("front", (-2.5, 4.3, 3.3)), ("side", (-5.0, .3, 2.8)), ("back", (2.6, -4.2, 3.4))], res=560, samples=40,
+        skin=(0.045, 0.05, 0.04))
