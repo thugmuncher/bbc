@@ -18,25 +18,29 @@ def pistol_mag(M, part, alone=False):
 
 
 def ak_mag(M, part, alone=False):
-    C, R0, R1 = (541, -20), 313, 377
-    a = [math.radians(185 + (222 - 185) * k / 7) for k in range(8)]
-    front = [(C[0] + R0 * math.cos(t), C[1] + R0 * math.sin(t)) for t in a]
-    back = [(C[0] + R1 * math.cos(t), C[1] + R1 * math.sin(t)) for t in a]
-    M.add(plate(front + back[::-1], 26, 2.5), part, "Metal")
-    for k in (2, 4, 6):                                                    # reinforcing ribs
-        t = math.radians(185 + 37 * k / 7.5)
-        p0 = (C[0] + (R0 - 1) * math.cos(t), C[1] + (R0 - 1) * math.sin(t))
-        p1 = (C[0] + (R1 + 1) * math.cos(t), C[1] + (R1 + 1) * math.sin(t))
-        d = Vector((-math.sin(t), math.cos(t))) * 3
-        M.add(plate([(p0[0] - d.x, p0[1] - d.y), (p0[0] + d.x, p0[1] + d.y), (p1[0] + d.x, p1[1] + d.y), (p1[0] - d.x, p1[1] - d.y)], 28, 1.0), part)
-    t = math.radians(222)
-    e0 = (C[0] + (R0 - 3) * math.cos(t), C[1] + (R0 - 3) * math.sin(t))
-    e1 = (C[0] + (R1 + 3) * math.cos(t), C[1] + (R1 + 3) * math.sin(t))
-    d = Vector((-math.sin(t), math.cos(t))) * 7
-    M.add(plate([e0, (e0[0] + d.x, e0[1] + d.y), (e1[0] + d.x, e1[1] + d.y), e1], 29, 2.0), part)     # floor plate
-    M.origin(part, 197, -48)
+    """Curved 30-round magazine. The arc centre is ahead of the gun, so the magazine sweeps forward as it goes down."""
+    C, F, Bk, a0, a1 = (497.3, -9.1), 269, 331, 184, 226
+
+    def pt(R, t):
+        return C[0] + R * math.cos(math.radians(t)), C[1] + R * math.sin(math.radians(t))
+
+    def arcplate(Ra, Rb, t0, t1, w, c, n=10):
+        ts = [t0 + (t1 - t0) * k / n for k in range(n + 1)]
+        return plate([pt(Ra, t) for t in ts] + [pt(Rb, t) for t in ts[::-1]], w, c)
+
+    M.add(arcplate(F, Bk, a0, a1, 25, 3.2), part, "Metal")                      # body
+    M.add(arcplate(F + 7, F + 27, 191, 224.5, 27.2, 1.1), part)                  # long side ribs
+    M.add(arcplate(Bk - 27, Bk - 7, 191, 224.5, 27.2, 1.1), part)
+    M.add(arcplate(Bk - 2, Bk + 2.5, 187, 225, 9, 0.9, n=8), part)               # back spine
+    M.add(arcplate(F - 2, F + 2, 196, 225, 9, 0.9, n=8), part)                   # front spine
+    M.add(arcplate(F - 3.5, Bk + 3.5, a1, a1 + 1.6, 28.5, 1.2, n=1), part)       # floor plate
+    M.add(arcplate(F - 6, F - 1, a1 - 1.2, a1 + 1.6, 12, 1.0, n=1), part)        # floor plate toe
+    M.origin(part, 198, -38)
     if alone:
-        M.add(rod(168, 226, 5.6, h=-45, seg=8, c=1.5), part + "_Round", "Brass")
+        M.add(arcplate(F + 3, Bk - 3, a0 - 2.6, a0, 21, 1.2, n=1), part)         # feed lips
+        M.add(arcplate(F - 5, F + 1, a0 - 1, a0 + 2.5, 14, 1.0, n=1), part)      # front lug
+        M.add(arcplate(Bk - 1, Bk + 6, a0 + 1, a0 + 4, 12, 1.0, n=1), part)      # rear lug
+        M.add(rod(170, 226, 5.6, h=-21, seg=8, c=1.5), part + "_Round", "Brass")
 
 
 def dmr_mag(M, part, alone=False):
@@ -127,46 +131,100 @@ def shotgun():
     return M
 
 
+def slant_brake(f0, rad=7.6, R=10.8, seg=12):
+    """Muzzle brake with a slanted mouth and a visible bore."""
+    verts, faces = [], []
+    cs = [(math.cos(2 * math.pi * k / seg), math.sin(2 * math.pi * k / seg)) for k in range(seg)]
+    lip = lambda c, s: f0 + 23 - 6 * (0.94 * s + 0.34 * c)
+    rings = [[P(f0, rad * s, rad * c) for c, s in cs], [P(f0 + 1.5, R * s, R * c) for c, s in cs], [P(lip(c, s) - 1, R * s, R * c) for c, s in cs],
+             [P(lip(c, s), (R - 1) * s, (R - 1) * c) for c, s in cs], [P(lip(c, s), 5.2 * s, 5.2 * c) for c, s in cs], [P(f0 + 6, 5.2 * s, 5.2 * c) for c, s in cs]]
+    return loft(rings, 40.0)
+
+
 def ak():
     M = Model("AKRifle", "Gun")
-    B = "Body"
-    M.add(plate([(0, -44), (0, 6), (10, 10), (255, 10), (255, -40), (230, -48), (20, -48)], 34, 3.0), B, "Metal")
-    M.add(plate([(4, 10), (8, 23), (30, 29), (215, 29), (240, 22), (250, 10)], 30, 6.0), B)       # dust cover
-    for f0 in (60, 110, 160):
-        M.add(plate([(f0, 12), (f0, 29.8), (f0 + 6, 29.8), (f0 + 6, 12)], 31.6, 6.5), B)          # cover ribs
-    M.add(box(250, 300, 6, 30, 22, 2.5), B)                                                       # rear sight base
-    M.add(plate([(262, 28), (330, 30), (330, 34), (262, 34)], 10, 1.0), B)                        # sight leaf
-    M.add(brick(326, 331, 34, 40, 12), B)
-    M.add(rod(255, 655, 8.5, seg=10, c=1.0), B)                                                   # barrel
-    M.add(rod(300, 470, 8, h=20, seg=8, c=1.0), B)                                                # gas tube
-    M.add(plate([(455, -10), (455, 30), (480, 30), (492, 10), (492, -10)], 18, 2.5), B)           # gas block
-    M.add(box(418, 428, -34, 14, 32, 2.0), B)                                                     # handguard retainer
-    M.add(plate([(590, -10), (590, 14), (597, 52), (605, 52), (612, 14), (612, -10)], 12, 2.0), B)  # front sight tower
-    for r in (-7, 7):
-        M.add(plate([(594, 44), (608, 44), (606, 62), (596, 62)], 2.4, 0.6, r=r), B)              # sight ears
-    M.add(lathe_y([(655, 8.5), (657, 11.5), (676, 11.5), (684, 9), (684, 6)], seg=10), B)         # muzzle brake
-    M.add(rod(428, 640, 2.6, h=-13, seg=5, c=0.5), B)                                             # cleaning rod
-    trigger_guard(M, 78, 152, -48, -84, B, w=14)
-    M.add(plate([(108, -50), (116, -50), (114, -64), (109, -72), (105, -71), (108, -62)], 6, 1.2), B)   # trigger
-    M.add(plate([(150, -48), (162, -48), (160, -72), (153, -74)], 12, 1.5), B)                    # mag catch
-    M.add(plate([(40, -6), (180, -12), (186, -22), (172, -25), (60, -15), (40, -17)], 2.4, 0.6, r=18), B)   # selector
-    M.add(plate([(-236, -104), (-243, -104), (-243, -4), (-236, -4)], 34, 2.0), B)                # butt plate
-    rail(M, B, 70, 200, 29.5)
-    rail(M, B, 300, 400, -37, down=True)
-    M.add(brick(320, 400, -26, -12, 4, r=21.5), B)                                                # side accessory rail
-    M.origin(B, 46, -96)
-    W = "Body_Wood"
-    M.add(plate([(262, -36), (262, -4), (420, -6), (420, -30), (400, -37)], 40, 7.0), W, "Wood")  # lower handguard
-    M.add(plate([(300, 8), (300, 27), (405, 27), (405, 8)], 27, 8.0), W)                          # upper handguard
-    M.add(plate([(2, 6), (2, -40), (-40, -52), (-230, -104), (-236, -100), (-236, -8), (-228, -2), (-60, 2)], 34, 6.0), W)   # stock
-    M.add(plate([(40, -48), (78, -48), (70, -70), (50, -135), (16, -140), (12, -132), (34, -70)], 28, 6.0), "Body_Dark", "Dark")   # pistol grip
-    Bo = "Bolt"
-    M.add(brick(140, 232, -5, 8.5, 2.6, r=17.4), Bo, "Metal")
-    M.add(knob(218, 2, 17, 40, 5.2, seg=8, c=1.2), Bo)
+    B, W, D, Bo = "Body", "Body_Wood", "Body_Dark", "Bolt"
+    # ---- receiver
+    M.add(plate([(0, -36), (0, 12), (262, 12), (262, -22), (250, -38), (238, -38), (232, -36)], 32, 2.2), B, "Metal")
+    for f, h in ((9, 3), (9, -22), (243, 2), (256, 2), (249, -13), (150, -3), (96, -17), (118, -11), (137, -25)):
+        M.add(knob(f, h, -16.9, 16.9, 2.7, seg=6, c=0.6), B)                                       # rivets and pins
+    M.add(plate(round_path([(184, -24), (184, -11), (222, -11), (222, -24)], 5, 2), 33.8, 0.9), B)  # magazine guide panels
+    M.add(box(232, 262, -2, 9, 34.4, 1.2), B)                                                      # front trunnion step
+    # ---- dust cover
+    cov = lambda f, hi, w: ring_f(f, sect(w, 12, hi, min(13.0, hi - 12.5), 0.3, 4))
+    M.add(loft([cov(5, 25, 27), cov(9, 31.5, 29.5), cov(20, 36.5, 30), cov(231, 36.5, 30), cov(238, 34.5, 29.5)]), B)
+    for f in (30, 48, 206, 221):
+        M.add(loft([cov(f, 36.3, 30), cov(f + 1.3, 37.7, 32.4), cov(f + 4.7, 37.7, 32.4), cov(f + 6, 36.3, 30)], caps=False), B)   # cover ribs
+    M.add(box(-3, 7, 16, 27, 10, 1.5), B)                                                          # cover catch
+    rail(M, B, 66, 198, 34.6)                                                                      # optic rail
+    # ---- rear sight
+    M.add(plate([(236, 12), (238, 35), (246, 40.5), (266, 41), (322, 33), (322, 10), (262, 10)], 26, 2.6), B)
+    M.add(plate([(318, 35.5), (318, 38.5), (250, 45.5), (250, 42.5)], 9, 0.6), B)                  # sight leaf
+    M.add(box(280, 291, 38.4, 44.6, 15, 0.8), B)                                                   # range slider
+    M.add(box(248, 252.5, 42.5, 49.5, 12, 0.6), B)                                                 # notch plate
+    M.add(knob(314, 34, -14.5, 14.5, 2.4, seg=6, c=0.5), B)                                        # leaf pin
+    # ---- barrel, gas system, front end
+    M.add(lathe_y([(262, 10), (424, 10), (426, 8.3), (596, 8.3), (598, 7.6), (662, 7.6)], seg=12), B)
+    M.add(rod(320, 462, 7, h=24, seg=10, c=0.8), B)                                                # gas tube
+    fer = lambda f, k: ring_f(f, sect(30 + k, 12.5, 39.5 + k / 2, 14, 0.5, 4))
+    M.add(loft([fer(322, 0), fer(323, 2), fer(331, 2), fer(332, 0)]), B)                           # handguard ferrules
+    M.add(loft([fer(418, 0), fer(419, 2), fer(424, 2), fer(425, 0)]), B)
+    M.add(box(420, 431, -32, 13, 41, 2.0), B)                                                      # handguard retainer
+    M.add(plate([(423, -24), (428, -24), (440, -30), (440, -34), (423, -34)], 6, 1.0, r=18), B)    # retainer lever
+    M.add(plate([(458, -10), (458, 31.5), (476, 31.5), (494, 13), (494, -10)], 20, 3.0), B)        # gas block
+    M.add(plate([(470, -8), (470, -19.5), (488, -19.5), (488, -8)], 9, 1.5), B)                    # bayonet lug
+    M.add(lathe_y([(598, 11), (599.5, 12.5), (624.5, 12.5), (626, 11)], seg=12), B)                # front sight base
+    M.add(plate([(600, 6), (605, 37.5), (621, 37.5), (626, 6)], 9.5, 1.6), B)                      # front sight tower
+    M.add(arc_band(606, 620, 47.5, 8.2, 10.6, 128, 412, n=11), B)                                  # sight hood
+    M.add(post(613, 37, 49, 1.5, seg=6, c=0.4), B)                                                 # front post
+    M.add(plate([(603, -8), (603, -18.5), (623, -18.5), (623, -8)], 8, 1.5), B)                    # rod lug
+    M.add(slant_brake(662), B)
+    M.add(rod(431, 652, 2.2, h=-14.5, seg=6, c=0.4), B)                                            # cleaning rod
+    M.add(rod(652, 661, 3.5, h=-14.5, seg=6, c=0.8), B)
+    # ---- controls
+    M.add(strap([(100, -36), (100.5, -69), (107, -77), (151, -77), (160, -70), (166, -38)], 2.6, 14), B)   # trigger guard
+    M.add(plate([(124, -37), (132, -37), (130, -51), (125, -61), (120.5, -60), (123.5, -51)], 6, 1.2), B)  # trigger
+    M.add(plate([(158, -37), (167, -37), (169, -60), (164, -72), (158.5, -70), (161, -58)], 10, 1.2), B)   # magazine catch
+    M.add(plate([(46, -2), (52, 6), (64, 8), (74, 2), (120, -9), (169, -13), (171, -22), (160, -24), (110, -17), (70, -14), (56, -14), (48, -10)],
+                2.2, 0.5, r=17.3), B)                                                              # selector lever
+    M.add(knob(60, -3, 16, 20, 4.6, seg=8, c=0.7), B)
+    M.add(box(158, 169, -24.5, -19.5, 8, 0.8, r=20.5), B)                                          # selector finger tab
+    # ---- stock hardware
+    st = lambda f, w, lo, hi, g=0.0: ring_f(f, sect(w + g, lo - g / 2, hi + g / 2, 13, 11, 3))
+    M.add(loft([st(-235.5, 36, -122, -10, 1.6), st(-241, 36, -122, -10, 1.6), st(-243.5, 36, -122, -10, -4)]), B)   # butt plate
+    M.add(cyl(P(-244, -44), Y, 9, 2.4, seg=10, c=0.8), B)                                          # kit trapdoor
+    M.add(tube([P(-176, -97, 0), P(-179, -109, 0), P(-153, -99.5, 0), P(-150, -87, 0)], 1.8, seg=5), B)   # rear sling loop
+    M.add(tube([P(425.5, -22, -19), P(425.5, -22, -27), P(425.5, 2, -27), P(425.5, 2, -19)], 1.7, seg=5), B)   # front sling loop
+    # ---- accessory mounts
+    rail(M, B, 332, 392, -31.6, down=True)                                                         # grip rail
+    M.add(brick(386, 418, -19, -5, 3, r=20.6), B)                                                  # side mount
+    for f in (388, 398, 408):
+        M.add(brick(f, f + 6, -21, -3, 2.6, r=23), B)
+    M.origin(B, 80, -90)
+    # ---- wood
+    M.add(loft([st(6, 28, -32, 9), st(-4, 31, -35, 9.5), st(-30, 32.5, -44.7, 7.3), st(-80, 34, -63.5, 3.1), st(-160, 35.5, -93.5, -3.6),
+                st(-236, 36, -122, -10)]), W, "Wood")                                              # stock
+    hg = lambda f, w, lo: ring_f(f, sect(w, lo, 12.5, 2.5, 13, 3))
+    M.add(loft([hg(264, 33, -24), hg(272, 38, -30), hg(300, 39, -31), (hg(335, 44, -32)), hg(385, 44, -32), hg(410, 39.5, -31), hg(421, 38, -30)]), W)   # lower handguard
+    ug = lambda f, w, hi: ring_f(f, sect(w, 12, hi, 14, 0.5, 4))
+    M.add(loft([ug(331, 30, 39), ug(337, 32.5, 41), ug(413, 32.5, 41), ug(419, 30, 39)]), W)       # upper handguard
+    # ---- pistol grip
+    gr = lambda h, fb, ff, w: ring_h(h, sect(w, fb, ff, 9, 12, 3))
+    M.add(loft([gr(-33, 60, 100, 24), gr(-46, 58, 98, 26.5), gr(-62, 53, 93, 28), gr(-92, 42, 81, 29), gr(-122, 31, 70, 29), gr(-138, 26, 65, 28),
+                gr(-143, 27, 63, 24)]), D, "Dark")
+    M.add(plate([(59, -64), (87, -64), (64, -126), (37, -126)], 30.6, 0.8), D)                     # grip panels
+    for k in range(6):
+        h = -70 - k * 10
+        M.add(brick(55.5 - (h + 64) * -0.37 - 6 + 9, 85 + (h + 64) * 0.37 - 3, h - 1.5, h + 1.5, 31.8), D)   # grip grooves
+    M.add(post(44, -146, -141, 5, seg=8, c=0.8), D)                                                # grip screw
+    # ---- bolt carrier and charging handle (right side)
+    M.add(box(118, 236, 5, 21, 3.4, 0.8, r=15.6), Bo, "Metal")
+    M.add(box(196, 232, 7, 19, 5, 1.0, r=17), Bo)
+    M.add(knob(214, 13, 17, 39, 4.6, seg=8, c=1.3), Bo)
     M.origin(Bo, 200, 0)
     ak_mag(M, "Mag")
-    M.att("Muzzle_Att", 684, 0); M.att("Optic_Att", 135, 36); M.att("Grip_Att", 350, -43.5); M.att("Mag_Att", 197, -48)
-    M.att("Handle_Att", 46, -96); M.att("Tactical_Att", 360, -19, 23.5)
+    M.att("Muzzle_Att", 684, 0); M.att("Optic_Att", 132, 41.1); M.att("Grip_Att", 362, -38.1); M.att("Mag_Att", 198, -38)
+    M.att("Handle_Att", 80, -90); M.att("Tactical_Att", 402, -12, 24.3)
     return M
 
 

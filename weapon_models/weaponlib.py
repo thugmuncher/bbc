@@ -67,6 +67,68 @@ def lathe_y(prof, h=0.0, r=0.0, seg=10):
     return verts, faces, 40.0
 
 
+def sect(w, lo, hi, rt, rb, n=3):
+    """Rounded-rectangle cross-section [(x, y), ...]: x across (+-w/2), y from lo to hi; rt/rb = corner radius at hi/lo."""
+    pts = []
+    for cx, cy, rad, a0 in ((w / 2 - rb, lo + rb, rb, -90), (w / 2 - rt, hi - rt, rt, 0), (-(w / 2 - rt), hi - rt, rt, 90), (-(w / 2 - rb), lo + rb, rb, 180)):
+        for k in range(n + 1):
+            a = math.radians(a0 + 90 * k / n)
+            pts.append((cx + rad * math.cos(a), cy + rad * math.sin(a)))
+    return pts
+
+
+def ring_f(f, pts):
+    """Cross-section standing across the gun at station f: x = right, y = up."""
+    return [P(f, y, x) for x, y in pts]
+
+
+def ring_h(h, pts):
+    """Cross-section lying flat at height h: x = right, y = forward."""
+    return [P(y, h, x) for x, y in pts]
+
+
+def loft(rings, thr=35.0, caps=True):
+    """Skin a list of equal-length rings into one smooth body."""
+    m = len(rings[0])
+    verts = [v for ring in rings for v in ring]
+    faces = []
+    for i in range(len(rings) - 1):
+        for k in range(m):
+            j = (k + 1) % m
+            faces.append([i * m + k, i * m + j, (i + 1) * m + j, (i + 1) * m + k])
+    if caps:
+        faces.append(list(range(m)))
+        faces.append([(len(rings) - 1) * m + k for k in range(m)])
+    return verts, faces, thr
+
+
+def strap(path, t, w, r=0.0, c=0.6):
+    """Bent sheet-metal strip: centre line [(f, h), ...], thickness t, width w."""
+    a, b, n = [], [], len(path)
+    for i, (x, y) in enumerate(path):
+        p0, p1 = Vector(path[max(i - 1, 0)]), Vector(path[min(i + 1, n - 1)])
+        d = (p1 - p0).normalized()
+        a.append((x - d.y * t / 2, y + d.x * t / 2))
+        b.append((x + d.y * t / 2, y - d.x * t / 2))
+    return plate(a + b[::-1], w, c, r)
+
+
+def arc_band(f0, f1, hc, ri, ro, a0, a1, n=10, r=0.0):
+    """Part of a ring around the forward axis (sight hoods): centre height hc, radii ri..ro, angles in degrees (0 = right, 90 = up)."""
+    verts, faces = [], []
+    for k in range(n + 1):
+        a = math.radians(a0 + (a1 - a0) * k / n)
+        c, s = math.cos(a), math.sin(a)
+        verts += [P(f0, hc + ri * s, r + ri * c), P(f0, hc + ro * s, r + ro * c), P(f1, hc + ro * s, r + ro * c), P(f1, hc + ri * s, r + ri * c)]
+    for k in range(n):
+        for j in range(4):
+            p, q = k * 4 + j, k * 4 + (j + 1) % 4
+            faces.append([p, q, q + 4, p + 4])
+    faces.append([0, 1, 2, 3])
+    faces.append([n * 4 + j for j in range(4)])
+    return verts, faces, 30.0
+
+
 def rail(M, part, f0, f1, h, w=21, down=False, r=0.0):
     s = -1 if down else 1
     M.add(brick(f0, f1, h, h + s * 3, 15.6, r), part)
@@ -187,7 +249,7 @@ def materials():
     return mats
 
 
-def run(models, render=True, res=700):
+def run(models, render=True, res=700, views=None, samples=32, tag=""):
     os.makedirs(os.path.join(OUT, "renders"), exist_ok=True)
     allrows, shots = [], []
     for M in models:
@@ -205,7 +267,7 @@ def run(models, render=True, res=700):
             continue
         s = bpy.context.scene
         s.render.engine = 'CYCLES'
-        s.cycles.samples = 32
+        s.cycles.samples = samples
         s.cycles.use_denoising = True
         s.render.resolution_x, s.render.resolution_y = res, int(res * 0.6)
         s.view_settings.view_transform = 'Standard'
@@ -232,9 +294,9 @@ def run(models, render=True, res=700):
         s.collection.objects.link(cam)
         s.camera = cam
         cam.constraints.new('TRACK_TO').target = tgt
-        for vn, d in (("side", Vector((1, 0.0, 0.08))), ("angle", Vector((0.75, 0.75, 0.5)))):
+        for vn, d in (views or (("side", Vector((1, 0.0, 0.08))), ("angle", Vector((0.75, 0.75, 0.5))))):
             cam.location = c + d.normalized() * 20
-            p = os.path.join(OUT, "renders", f"{M.name}_{vn}.png")
+            p = os.path.join(OUT, "renders", f"{M.name}_{tag}{vn}.png")
             s.render.filepath = p
             bpy.ops.render.render(write_still=True)
             shots.append(p)

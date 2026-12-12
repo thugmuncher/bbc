@@ -34,17 +34,17 @@ Built by `guns.py` and `attachments.py` (shared code in `weaponlib.py`). One FBX
 | Shotgun | `Mag_Att` | Attachment |  | 0.0, 0.082, -0.525 |
 | Shotgun | `Handle_Att` | Attachment |  | 0.0, 0.0, -0.0 |
 | Shotgun | `Tactical_Att` | Attachment |  | 0.054, 0.132, -2.293 |
-| AKRifle | `Body` | Metal | 1340 | 0.0, 0.0, -0.0 |
-| AKRifle | `Body_Wood` | Wood | 158 | 0.0, 0.0, -0.0 |
-| AKRifle | `Body_Dark` | Dark | 66 | 0.0, 0.0, -0.0 |
-| AKRifle | `Bolt` | Metal | 72 | 0.0, 0.343, -0.55 |
-| AKRifle | `Mag` | Metal | 300 | 0.0, 0.171, -0.539 |
-| AKRifle | `Muzzle_Att` | Attachment |  | 0.0, 0.343, -2.279 |
-| AKRifle | `Optic_Att` | Attachment |  | 0.0, 0.471, -0.318 |
-| AKRifle | `Grip_Att` | Attachment |  | 0.0, 0.188, -1.086 |
-| AKRifle | `Mag_Att` | Attachment |  | 0.0, 0.171, -0.539 |
+| AKRifle | `Body` | Metal | 3704 | 0.0, 0.0, -0.0 |
+| AKRifle | `Body_Wood` | Wood | 564 | 0.0, 0.0, -0.0 |
+| AKRifle | `Body_Dark` | Dark | 384 | 0.0, 0.0, -0.0 |
+| AKRifle | `Bolt` | Metal | 132 | 0.0, 0.321, -0.429 |
+| AKRifle | `Mag` | Metal | 1072 | 0.0, 0.186, -0.421 |
+| AKRifle | `Muzzle_Att` | Attachment |  | 0.0, 0.321, -2.157 |
+| AKRifle | `Optic_Att` | Attachment |  | 0.0, 0.468, -0.186 |
+| AKRifle | `Grip_Att` | Attachment |  | 0.0, 0.185, -1.007 |
+| AKRifle | `Mag_Att` | Attachment |  | 0.0, 0.186, -0.421 |
 | AKRifle | `Handle_Att` | Attachment |  | 0.0, 0.0, -0.0 |
-| AKRifle | `Tactical_Att` | Attachment |  | 0.084, 0.275, -1.121 |
+| AKRifle | `Tactical_Att` | Attachment |  | 0.087, 0.279, -1.15 |
 | MarksmanRifle | `Body` | Metal | 1402 | 0.0, 0.0, -0.0 |
 | MarksmanRifle | `Body_Dark` | Dark | 454 | 0.0, 0.0, -0.0 |
 | MarksmanRifle | `Body_Rubber` | Rubber | 36 | 0.0, 0.0, -0.0 |
@@ -72,7 +72,7 @@ Built by `guns.py` and `attachments.py` (shared code in `weaponlib.py`). One FBX
 |---|---|---|---|---|
 | PistolMag | `PistolMag` | Metal | 132 | 0.0, 0.0, -0.0 |
 | PistolMag | `PistolMag_Round` | Brass | 60 | 0.0, 0.0, -0.0 |
-| AKMag | `AKMag` | Metal | 300 | 0.0, 0.0, -0.0 |
+| AKMag | `AKMag` | Metal | 1180 | 0.0, 0.0, -0.0 |
 | AKMag | `AKMag_Round` | Brass | 60 | 0.0, 0.0, -0.0 |
 | DMRMag | `DMRMag` | Metal | 96 | 0.0, 0.0, -0.0 |
 | DMRMag | `DMRMag_Round` | Brass | 60 | 0.0, 0.0, -0.0 |
