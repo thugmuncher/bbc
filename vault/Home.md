@@ -2,7 +2,7 @@
 
 > Formerly "Dust & Frost". A first-person PvP survival game on Roblox with an Unturned-style grid inventory.
 
-Start with [[Game Overview]]. Everything here matches the code in the repo as of the last update; the numbers live in `src/shared/Config.luau` (see [[Config Reference]]).
+Start with [[Game Overview]]. To brief a new AI chat, paste [[Master Prompt]]. Everything here matches the code in the repo as of the last update; the numbers live in `src/shared/Config.luau` (see [[Config Reference]]).
 
 ## Overview
 - [[Game Overview]]

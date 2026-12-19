@@ -10,7 +10,7 @@
 7. [[Hotbar]], [[Getting Hit]]
 
 ## Not playtested
-Nothing has been run in Roblox Studio yet. The code passes the type checker. Expect tuning.
+One solo Studio run so far (2026-12-12, test map). What worked and what is still unchecked: [[Missing Assets and To Do]]. Expect tuning.
 
 ## Next
 - Real maps: [[Desert Map]] first, then [[Snowy Island]]

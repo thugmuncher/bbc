@@ -1,7 +1,7 @@
 # Health and Bleeding
 
 - Health is 100.
-- **Natural regen:** 0.4 HP/s while Food and Water are both above 50.
+- **Natural regen:** 0.4 HP/s while Food and Water are both above 50 and you are not bleeding.
 - **Starving or dehydrated** (either at 0): lose 0.3 HP/s.
 
 ## Bleeding
